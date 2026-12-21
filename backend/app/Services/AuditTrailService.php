@@ -46,4 +46,23 @@ class AuditTrailService
             'created_at' => $createdAt,
         ]);
     }
+
+    public function verifyChain(): bool
+    {
+        $previousHash = str_repeat('0', 64);
+
+        foreach (AuditLog::query()->orderBy('sequence')->cursor() as $entry) {
+            if ($entry->previous_hash !== $previousHash) {
+                return false;
+            }
+
+            if ($entry->entry_hash !== hash('sha256', $previousHash.'|'.$entry->canonical_payload)) {
+                return false;
+            }
+
+            $previousHash = $entry->entry_hash;
+        }
+
+        return true;
+    }
 }

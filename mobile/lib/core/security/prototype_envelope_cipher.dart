@@ -18,6 +18,7 @@ class PrototypeEnvelopeCipher {
   }) {
     final canonicalPayload = jsonEncode({
       'narrative': narrative,
+      'target_alias': targetAlias,
       'recipient': recipient,
       'mode': mode.name,
       'urgency': urgency.name,
@@ -27,16 +28,18 @@ class PrototypeEnvelopeCipher {
     return SealedEnvelope(
       scheme: prototypeScheme,
       sealedPayload: base64Encode(utf8.encode(canonicalPayload)),
-      contentCommitment: sha256.convert(utf8.encode(canonicalPayload)).toString(),
+      contentCommitment: sha256
+          .convert(utf8.encode(canonicalPayload))
+          .toString(),
       correlationFingerprint: correlationFingerprintFor(targetAlias),
     );
   }
 
   String correlationFingerprintFor(String targetAlias) {
-    final normalized = targetAlias
-        .trim()
-        .toLowerCase()
-        .replaceAll(RegExp(r'\s+'), ' ');
+    final normalized = targetAlias.trim().toLowerCase().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
     final hmac = Hmac(sha256, utf8.encode(_demoCorrelationKey));
     return hmac.convert(utf8.encode(normalized)).toString();
   }

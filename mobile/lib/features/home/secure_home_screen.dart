@@ -35,7 +35,9 @@ class SecureHomeScreen extends StatelessWidget {
                     IconButton.filledTonal(
                       tooltip: 'Sortie rapide',
                       onPressed: () {
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(
+                          context,
+                        ).popUntil((route) => route.isFirst);
                         onQuickExit();
                       },
                       icon: const Icon(Icons.close_rounded),
@@ -55,26 +57,32 @@ class SecureHomeScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 _ConnectivityBanner(controller: controller),
                 const SizedBox(height: 22),
-                Text('Choisir un niveau', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'Choisir un niveau',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 12),
                 _EngagementPath(
                   icon: Icons.chat_bubble_outline_rounded,
                   title: 'Parler',
-                  description: 'Écrire librement dans un espace privé, sans envoyer.',
+                  description:
+                      'Écrire librement dans un espace privé, sans envoyer.',
                   mode: EngagementMode.speak,
                   controller: controller,
                 ),
                 _EngagementPath(
                   icon: Icons.folder_copy_outlined,
                   title: 'Documenter',
-                  description: 'Garder des preuves datées jusqu’au moment choisi.',
+                  description:
+                      'Garder des preuves datées jusqu’au moment choisi.',
                   mode: EngagementMode.document,
                   controller: controller,
                 ),
                 _EngagementPath(
                   icon: Icons.campaign_outlined,
                   title: 'Signaler',
-                  description: 'Transmettre au destinataire choisi ou rejoindre le coffre collectif.',
+                  description:
+                      'Transmettre au destinataire choisi ou rejoindre le coffre collectif.',
                   mode: EngagementMode.report,
                   controller: controller,
                 ),
@@ -89,7 +97,8 @@ class SecureHomeScreen extends StatelessWidget {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => VaultStatusScreen(controller: controller),
+                              builder: (_) =>
+                                  VaultStatusScreen(controller: controller),
                             ),
                           );
                         },
@@ -103,7 +112,9 @@ class SecureHomeScreen extends StatelessWidget {
                         detail: 'limites et réflexes',
                         onTap: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => const SafetyScreen()),
+                            MaterialPageRoute<void>(
+                              builder: (_) => const SafetyScreen(),
+                            ),
                           );
                         },
                       ),
@@ -127,30 +138,61 @@ class _ConnectivityBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final offline = controller.isOffline;
+    final syncing = controller.isSyncing;
     return Material(
       color: offline ? EchoPalette.waveSoft : EchoPalette.deepWater,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
-        onTap: controller.toggleConnectivity,
+        onTap: syncing ? null : () => _changeConnectivity(context),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(
-                offline ? Icons.cloud_off_outlined : Icons.cloud_done_outlined,
-                color: offline ? EchoPalette.deepWater : Colors.white,
-              ),
+              if (syncing)
+                SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: offline ? EchoPalette.deepWater : Colors.white,
+                  ),
+                )
+              else
+                Icon(
+                  offline
+                      ? Icons.cloud_off_outlined
+                      : Icons.cloud_done_outlined,
+                  color: offline ? EchoPalette.deepWater : Colors.white,
+                ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  offline
-                      ? 'Mode hors réseau. Le brouillon reste sur ce téléphone.'
-                      : 'Connexion simulée. Les enveloppes seraient synchronisées.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      syncing
+                          ? 'Chiffrement et synchronisation…'
+                          : offline
+                          ? 'Mode hors réseau. Le brouillon reste sur ce téléphone.'
+                          : 'Connexion active. Les enveloppes sont chiffrées avant envoi.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: offline ? EchoPalette.deepWater : Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                    if (controller.lastSyncMessage != null) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        controller.lastSyncMessage!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: offline
+                              ? EchoPalette.deepWater.withValues(alpha: 0.78)
+                              : Colors.white.withValues(alpha: 0.86),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               Icon(
@@ -162,6 +204,96 @@ class _ConnectivityBanner extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _changeConnectivity(BuildContext context) async {
+    if (!controller.isOffline) {
+      controller.toggleConnectivity();
+      return;
+    }
+
+    String? enrollmentCode;
+    final hasPendingReports = controller.reports.any(
+      (report) =>
+          report.contributesToVault &&
+          report.syncStatus == ReportSyncStatus.queued,
+    );
+    if (hasPendingReports && !controller.hasUsableAnonymousSession) {
+      enrollmentCode = await showDialog<String>(
+        context: context,
+        builder: (_) => const _EnrollmentCodeDialog(),
+      );
+      if (enrollmentCode == null) {
+        return;
+      }
+    }
+
+    controller.toggleConnectivity();
+    await controller.synchronize(enrollmentCode: enrollmentCode);
+  }
+}
+
+class _EnrollmentCodeDialog extends StatefulWidget {
+  const _EnrollmentCodeDialog();
+
+  @override
+  State<_EnrollmentCodeDialog> createState() => _EnrollmentCodeDialogState();
+}
+
+class _EnrollmentCodeDialogState extends State<_EnrollmentCodeDialog> {
+  final _codeController = TextEditingController();
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Code d’inscription anonyme'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Saisissez le code distribué hors ligne. Il ne contient ni votre nom ni votre numéro de téléphone.',
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _codeController,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: const InputDecoration(
+              labelText: 'Code anonyme',
+              hintText: 'ECHO-XXXX-…',
+            ),
+            onSubmitted: _submit,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: () => _submit(_codeController.text),
+          child: const Text('Continuer'),
+        ),
+      ],
+    );
+  }
+
+  void _submit(String value) {
+    final code = value.trim();
+    if (code.isEmpty) {
+      return;
+    }
+
+    Navigator.of(context).pop(code);
   }
 }
 
@@ -217,9 +349,15 @@ class _EngagementPath extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: Theme.of(context).textTheme.titleLarge),
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                       const SizedBox(height: 3),
-                      Text(description, style: Theme.of(context).textTheme.bodyMedium),
+                      Text(
+                        description,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     ],
                   ),
                 ),

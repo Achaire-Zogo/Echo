@@ -38,6 +38,7 @@ class CreateEnrollmentCode extends Command
         ]);
 
         $this->info('Code créé. Copiez-le maintenant : il ne sera plus affiché.');
+        $this->line('school_id: '.$school->getKey());
         $this->line($plainCode);
 
         return self::SUCCESS;

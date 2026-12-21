@@ -7,7 +7,7 @@ Toutes les données sensibles sont déjà chiffrées côté client. Les exemples
 ```http
 Content-Type: application/json
 Accept: application/json
-Authorization: Bearer <token opaque> # uniquement pour les routes référent
+Authorization: Bearer <token opaque> # session anonyme ou jeton référent selon la route
 ```
 
 
@@ -18,7 +18,7 @@ Les jetons référent sont opaques et générés aléatoirement. Le serveur cons
 Création locale :
 
 ```sh
-php artisan echo:create-referent-token <referent-id>
+php artisan echo:create-referent-token <referent-id|code-établissement>
 ```
 
 Cette mécanique reste une base de prototype. Un pilote réel doit ajouter MFA, gestion de session, rotation et procédures de révocation opérationnelles.
@@ -60,8 +60,7 @@ Réponse implémentée :
 ```json
 {
   "school_id": "uuid",
-  "enrollment_code": "ECHO-1234-5678",
-  "device_public_key": "base64"
+  "enrollment_code": "ECHO-1234-5678"
 }
 ```
 
@@ -88,7 +87,7 @@ Le serveur conserve seulement l'empreinte SHA-256 du code initial et du jeton de
     {
       "recipient_key_id": "uuid",
       "wrapped_key": "base64",
-      "algorithm": "x25519-xsalsa20-poly1305"
+      "algorithm": "X25519-HKDF-SHA256-AES256GCM"
     }
   ],
   "correlation_fingerprint": "hex",
@@ -103,6 +102,38 @@ Réponses :
 - `201 Created` : enveloppe enregistrée ;
 - `202 Accepted` : déjà reçue, accusé idempotent ;
 - `422` : charge invalide.
+
+### Format d'enveloppe implémenté par le client Flutter
+
+`encrypted_payload` est la représentation base64 d'un document JSON :
+
+```json
+{
+  "v": 1,
+  "scheme": "echo-hybrid-envelope-v1",
+  "alg": "AES-256-GCM",
+  "nonce": "base64",
+  "ciphertext": "base64",
+  "tag": "base64"
+}
+```
+
+Le contenu canonique chiffré contient le récit, l'alias de la cible, le destinataire choisi, le mode, l'urgence et la date client. Une clé de contenu AES-256 aléatoire est générée par signalement.
+
+Chaque `wrapped_key` est la représentation base64 d'un document JSON :
+
+```json
+{
+  "v": 1,
+  "alg": "X25519-HKDF-SHA256-AES256GCM",
+  "ephemeral_public_key": "base64",
+  "nonce": "base64",
+  "ciphertext": "base64",
+  "tag": "base64"
+}
+```
+
+La clé de contenu est enveloppée au moyen d'un secret éphémère X25519, dérivé par HKDF-SHA256 puis chiffré en AES-256-GCM. Le référent doit utiliser sa clé privée X25519 locale pour retrouver la clé de contenu, puis déchiffrer l'enveloppe. Cette composition doit encore recevoir un audit cryptographique indépendant avant un pilote réel.
 
 ## POST /api/v1/reports/{report}/evidence
 

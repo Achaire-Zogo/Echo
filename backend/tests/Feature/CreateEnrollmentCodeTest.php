@@ -16,10 +16,12 @@ class CreateEnrollmentCodeTest extends TestCase
         $school = School::factory()->create(['code' => 'LYC-TEST']);
 
         $exitCode = Artisan::call('echo:create-enrollment-code', ['school' => 'LYC-TEST']);
-        $outputLines = array_values(array_filter(array_map('trim', explode("\n", Artisan::output()))));
+        $output = Artisan::output();
+        $outputLines = array_values(array_filter(array_map('trim', explode("\n", $output))));
         $plainCode = end($outputLines);
 
         $this->assertSame(0, $exitCode);
+        $this->assertStringContainsString('school_id: '.$school->id, $output);
         $this->assertMatchesRegularExpression('/^ECHO-([A-F0-9]{4}-){4}[A-F0-9]{4}$/', $plainCode);
 
         $enrollmentCode = $school->enrollmentCodes()->sole();

@@ -39,21 +39,26 @@ L'application s'ouvre sur un écran d'agenda scolaire. Un appui long sur le titr
 
 La configuration centralisée se trouve dans `mobile/lib/core/config/api_config.dart`. Par défaut, le client API utilise `http://10.0.2.2:8000/api/v1`, valeur adaptée à un émulateur Android dont Laravel tourne sur la machine hôte.
 
-Pour un téléphone physique, lancez Laravel sur le réseau local :
+Pour un téléphone physique en développement, utilisez de préférence la redirection USB plutôt qu'une IP locale en clair :
 
 ```sh
 cd backend
-php artisan serve --host=0.0.0.0 --port=8000
+php artisan serve --host=127.0.0.1 --port=8000
+adb reverse tcp:8000 tcp:8000
 ```
 
-puis indiquez l'adresse IP locale de la machine au moment du lancement Flutter :
+puis indiquez l'URL locale et l'identifiant de l'établissement au moment du lancement Flutter :
 
 ```sh
 cd mobile
-fvm flutter run --dart-define=ECHO_API_BASE_URL=http://192.168.1.50:8000/api/v1
+fvm flutter run \
+  --dart-define=ECHO_API_BASE_URL=http://127.0.0.1:8000/api/v1 \
+  --dart-define=ECHO_SCHOOL_ID=<school-id>
 ```
 
-Remplacez `192.168.1.50` par l'adresse IP réelle de votre machine. En production, cette URL doit utiliser HTTPS.
+Pour un émulateur Android, utilisez la valeur par défaut `http://10.0.2.2:8000/api/v1` et fournissez seulement `ECHO_SCHOOL_ID`. Remplacez `<school-id>` par l'identifiant affiché par la commande `echo:create-enrollment-code`. Le HTTP local n'est autorisé qu'en version debug vers `10.0.2.2`, `127.0.0.1` ou `localhost` ; en production, cette URL doit utiliser HTTPS.
+
+Lors du premier passage en ligne, l'application demande le code d'inscription anonyme distribué hors ligne, l'échange contre une session opaque, récupère les clés publiques actives, puis chiffre chaque signalement en AES-256-GCM avec une clé de contenu enveloppée par X25519/HKDF avant l'envoi. Les expressions « Parler » et les documents non signalés restent locaux.
 
 ## Démarrage backend
 

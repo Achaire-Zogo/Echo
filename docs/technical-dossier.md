@@ -513,7 +513,9 @@ Contraintes locales à traiter dès le départ :
 - Flutter natif ;
 - écrans camouflés et parcours principal ;
 - création de signalement ;
-- file locale simulée ;
+- file d’attente locale en mémoire, encore non persistante ;
+- synchronisation API des seuls signalements destinés au coffre ;
+- enveloppe hybride AES-256-GCM avec clé de contenu enveloppée via X25519/HKDF ;
 - backend Laravel API ;
 - stockage d'enveloppes chiffrées ;
 - empreinte de recoupement ;
@@ -577,8 +579,11 @@ Contraintes locales à traiter dès le départ :
 
 ### Implémenté dans le dépôt
 
-- structure Flutter native avec écran leurre, sortie rapide, trois niveaux d'engagement, coffre local simulé et écran des limites ;
+- structure Flutter native avec écran leurre, sortie rapide, trois niveaux d'engagement, coffre local en mémoire et écran des limites ;
 - version Flutter épinglée par FVM ;
+- client API Flutter configuré par `ECHO_API_BASE_URL` et `ECHO_SCHOOL_ID` ;
+- échange du code d'inscription contre une session anonyme depuis l'application ;
+- chiffrement côté téléphone du contenu en AES-256-GCM et enveloppe de la clé de contenu par X25519/HKDF avant envoi ;
 - API Laravel versionnée sous `/api/v1` ;
 - publication des clés publiques des référents ;
 - codes d'inscription anonymes hachés et sessions anonymes opaques ;
@@ -591,7 +596,10 @@ Contraintes locales à traiter dès le départ :
 
 ### Non encore prêt pour un pilote réel
 
-- chiffrement réel des enveloppes côté Flutter ;
+- audit cryptographique indépendant de la composition AES-GCM/X25519/HKDF implémentée ;
+- génération réelle des paires de clés par les référents et conservation de leurs clés privées ; les clés actuellement seedées sont des valeurs de démonstration sans clé privée utilisable ;
+- application ou outil référent capable de déchiffrer les enveloppes ;
+- signatures et rotation contrôlée des clés publiques ;
 - stockage local persistant chiffré ;
 - capture et transcodage audio/vidéo ;
 - floutage, distorsion vocale et suppression effective des métadonnées ;

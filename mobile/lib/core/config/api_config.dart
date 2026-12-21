@@ -6,6 +6,8 @@ class ApiConfig {
     defaultValue: 'http://10.0.2.2:8000/api/v1',
   );
 
+  static const String schoolId = String.fromEnvironment('ECHO_SCHOOL_ID');
+
   static Uri endpoint(String path, {String? overrideBaseUrl}) {
     final configuredBaseUrl = overrideBaseUrl ?? baseUrl;
     final normalizedBaseUrl = configuredBaseUrl.endsWith('/')
