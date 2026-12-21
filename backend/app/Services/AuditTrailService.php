@@ -21,15 +21,16 @@ class AuditTrailService
         $sequence = ($previousEntry?->sequence ?? 0) + 1;
         $previousHash = $previousEntry?->entry_hash ?: str_repeat('0', 64);
 
+        $createdAt = now();
+
         $canonicalEntry = json_encode([
-            'sequence' => $sequence,
             'sequence' => $sequence,
             'event' => $event,
             'school_id' => $school?->getKey(),
             'auditable_type' => $auditable?->getMorphClass(),
             'auditable_id' => $auditable?->getKey(),
             'context' => $context,
-            'created_at' => now()->toIso8601String(),
+            'created_at' => $createdAt->toIso8601String(),
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return AuditLog::create([
@@ -41,6 +42,7 @@ class AuditTrailService
             'context' => $context,
             'previous_hash' => $previousHash,
             'entry_hash' => hash('sha256', $previousHash.'|'.$canonicalEntry),
+            'created_at' => $createdAt,
         ]);
     }
 }

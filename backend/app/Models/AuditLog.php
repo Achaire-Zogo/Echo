@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
     'context',
     'previous_hash',
     'entry_hash',
+    'created_at',
 ])]
 class AuditLog extends Model
 {
