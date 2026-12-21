@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+
+import '../../core/models/echo_report.dart';
+import '../../core/services/report_vault_controller.dart';
+import '../../core/theme/echo_theme.dart';
+import '../report/report_composer_screen.dart';
+import '../safety/safety_screen.dart';
+import '../shared/echo_wave_mark.dart';
+import '../vault/vault_status_screen.dart';
+
+class SecureHomeScreen extends StatelessWidget {
+  const SecureHomeScreen({
+    super.key,
+    required this.controller,
+    required this.onQuickExit,
+  });
+
+  final ReportVaultController controller;
+  final VoidCallback onQuickExit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: AnimatedBuilder(
+          animation: controller,
+          builder: (context, _) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
+              children: [
+                Row(
+                  children: [
+                    const EchoWaveMark(size: 54),
+                    const Spacer(),
+                    IconButton.filledTonal(
+                      tooltip: 'Sortie rapide',
+                      onPressed: () {
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        onQuickExit();
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  'Votre voix peut rester protégée.',
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Choisissez seulement ce que vous voulez faire maintenant. Rien ne vous oblige à signaler immédiatement.',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 24),
+                _ConnectivityBanner(controller: controller),
+                const SizedBox(height: 22),
+                Text('Choisir un niveau', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                _EngagementPath(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  title: 'Parler',
+                  description: 'Écrire librement dans un espace privé, sans envoyer.',
+                  mode: EngagementMode.speak,
+                  controller: controller,
+                ),
+                _EngagementPath(
+                  icon: Icons.folder_copy_outlined,
+                  title: 'Documenter',
+                  description: 'Garder des preuves datées jusqu’au moment choisi.',
+                  mode: EngagementMode.document,
+                  controller: controller,
+                ),
+                _EngagementPath(
+                  icon: Icons.campaign_outlined,
+                  title: 'Signaler',
+                  description: 'Transmettre au destinataire choisi ou rejoindre le coffre collectif.',
+                  mode: EngagementMode.report,
+                  controller: controller,
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuietAction(
+                        icon: Icons.lock_outline_rounded,
+                        title: 'Coffre',
+                        detail: '${controller.reports.length} élément(s)',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => VaultStatusScreen(controller: controller),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _QuietAction(
+                        icon: Icons.shield_outlined,
+                        title: 'Sécurité',
+                        detail: 'limites et réflexes',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const SafetyScreen()),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ConnectivityBanner extends StatelessWidget {
+  const _ConnectivityBanner({required this.controller});
+
+  final ReportVaultController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final offline = controller.isOffline;
+    return Material(
+      color: offline ? EchoPalette.waveSoft : EchoPalette.deepWater,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: controller.toggleConnectivity,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(
+                offline ? Icons.cloud_off_outlined : Icons.cloud_done_outlined,
+                color: offline ? EchoPalette.deepWater : Colors.white,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  offline
+                      ? 'Mode hors réseau. Le brouillon reste sur ce téléphone.'
+                      : 'Connexion simulée. Les enveloppes seraient synchronisées.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: offline ? EchoPalette.deepWater : Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: offline ? EchoPalette.deepWater : Colors.white,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EngagementPath extends StatelessWidget {
+  const _EngagementPath({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.mode,
+    required this.controller,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final EngagementMode mode;
+  final ReportVaultController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ReportComposerScreen(
+                  controller: controller,
+                  initialMode: mode,
+                ),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: EchoPalette.waveSoft,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(icon, color: EchoPalette.wave),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 3),
+                      Text(description, style: Theme.of(context).textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuietAction extends StatelessWidget {
+  const _QuietAction({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: EchoPalette.mist,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: EchoPalette.deepWater),
+              const SizedBox(height: 16),
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              Text(detail, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
