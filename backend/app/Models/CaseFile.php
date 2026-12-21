@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'correlation_fingerprint',
     'status',
     'urgency_level',
-    'report_count',
+    'voice_count',
     'opened_at',
 ])]
 class CaseFile extends Model
@@ -40,7 +40,7 @@ class CaseFile extends Model
         return [
             'status' => CaseStatus::class,
             'urgency_level' => ReportUrgency::class,
-            'report_count' => 'integer',
+            'voice_count' => 'integer',
             'opened_at' => 'datetime',
         ];
     }

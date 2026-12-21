@@ -2,28 +2,37 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ReferentAccessToken;
 use Closure;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class RequireReferentAccessToken
 {
-    public function handle(Request $request, Closure $next): Response|JsonResponse
+    public function handle(Request $request, Closure $next): Response
     {
-        $configuredToken = config('echo.referent_access_token');
         $providedToken = $request->bearerToken();
 
-        if (! is_string($configuredToken) || $configuredToken === '' || ! is_string($providedToken)) {
+        if (! is_string($providedToken) || strlen($providedToken) < 32) {
             return response()->json(['message' => 'Référent non authentifié.'], 401);
         }
 
-        $configuredHash = hash('sha256', $configuredToken);
-        $providedHash = hash('sha256', $providedToken);
+        $accessToken = ReferentAccessToken::query()
+            ->with('referent.school')
+            ->where('token_hash', hash('sha256', $providedToken))
+            ->whereNull('revoked_at')
+            ->where(fn (Builder $query) => $query
+                ->whereNull('expires_at')
+                ->orWhere('expires_at', '>', now()))
+            ->first();
 
-        if (! hash_equals($configuredHash, $providedHash)) {
+        if ($accessToken === null || ! $accessToken->referent->is_active) {
             return response()->json(['message' => 'Jeton référent invalide.'], 401);
         }
+
+        $request->attributes->set('echoReferent', $accessToken->referent);
+        $request->attributes->set('echoSchool', $accessToken->referent->school);
 
         return $next($request);
     }

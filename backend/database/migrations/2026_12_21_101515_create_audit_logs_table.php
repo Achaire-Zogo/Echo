@@ -15,6 +15,7 @@ return new class extends Migration
             $table->nullableUuidMorphs('auditable');
             $table->string('event');
             $table->json('context')->nullable();
+            $table->longText('canonical_payload');
             $table->string('previous_hash', 64);
             $table->string('entry_hash', 64)->index();
             $table->timestamp('created_at')->useCurrent();

@@ -20,3 +20,84 @@ Slogan : **Parler sans être exposé. Être cru sans être seul.**
 ## Principe de sécurité
 
 Le serveur ne doit jamais recevoir de témoignage en clair. Le chiffrement est effectué côté téléphone ; Laravel orchestre les enveloppes chiffrées, le seuil collectif, le workflow référent et l'audit.
+
+Le prototype actuel met en place les frontières, le flux et les tests. Le mécanisme d'enveloppe Flutter est explicitement un prototype et doit être remplacé par une implémentation libsodium auditée avant tout pilote réel.
+
+## Démarrage mobile
+
+```sh
+fvm use 3.41.6
+cd mobile
+fvm flutter pub get
+fvm flutter analyze
+fvm flutter test
+```
+
+L'application s'ouvre sur un écran d'agenda scolaire. Un appui long sur le titre « Agenda scolaire » ouvre l'espace sécurisé, sans bouton visible qui trahirait le camouflage.
+
+### URL du backend
+
+La configuration centralisée se trouve dans `mobile/lib/core/config/api_config.dart`. Par défaut, le client API utilise `http://10.0.2.2:8000/api/v1`, valeur adaptée à un émulateur Android dont Laravel tourne sur la machine hôte.
+
+Pour un téléphone physique, lancez Laravel sur le réseau local :
+
+```sh
+cd backend
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+puis indiquez l'adresse IP locale de la machine au moment du lancement Flutter :
+
+```sh
+cd mobile
+fvm flutter run --dart-define=ECHO_API_BASE_URL=http://192.168.1.50:8000/api/v1
+```
+
+Remplacez `192.168.1.50` par l'adresse IP réelle de votre machine. En production, cette URL doit utiliser HTTPS.
+
+## Démarrage backend
+
+```sh
+cd backend
+composer install
+php artisan migrate:fresh --seed
+php artisan serve
+```
+
+Routes principales du prototype :
+
+```text
+GET  /api/v1/health
+GET  /api/v1/schools/{school}/encryption-keys
+POST /api/v1/enrollment/exchange
+POST /api/v1/reports
+POST /api/v1/reports/{report}/evidence
+GET  /api/v1/referent/cases
+GET  /api/v1/referent/cases/{caseFile}
+```
+
+Les routes référent exigent `Authorization: Bearer <jeton>`. Seule l'empreinte SHA-256 du jeton est conservée, et chaque jeton est rattaché à un référent et à son établissement.
+
+Pour créer un jeton local après migration :
+
+```sh
+php artisan echo:create-referent-token <referent-id|code-établissement>
+```
+
+Vous pouvez aussi définir `ECHO_REFERENT_DEMO_TOKEN` avec au moins 32 caractères avant `migrate:fresh --seed` pour générer un jeton de démonstration local.
+
+Pour créer un code anonyme destiné à être distribué physiquement :
+
+```sh
+php artisan echo:create-enrollment-code LYC-PILOTE
+```
+
+Le mobile ou la démonstration échange ensuite ce code contre une session anonyme via `POST /api/v1/enrollment/exchange`. `ECHO_ENROLLMENT_DEMO_CODE` peut également créer un code local au seeding.
+
+## Vérification backend
+
+```sh
+cd backend
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
+```

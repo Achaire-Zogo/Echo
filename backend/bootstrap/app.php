@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\RequireAnonymousAccessToken;
+use App\Http\Middleware\RequireReferentAccessToken;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'referent.access' => \App\Http\Middleware\RequireReferentAccessToken::class,
+            'anonymous.access' => RequireAnonymousAccessToken::class,
+            'referent.access' => RequireReferentAccessToken::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

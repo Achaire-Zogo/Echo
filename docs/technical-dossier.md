@@ -209,6 +209,9 @@ signalement 2 -> recoupement détecté, coffre verrouillé
 signalement 3 -> seuil atteint, libération contrôlée
 ```
 
+Le serveur doit compter des voix indépendantes, pas seulement des lignes de signalement. La première base utilise une clé de voix pseudonyme propre au couple session/recoupement, afin qu'une même session ne puisse pas atteindre le seuil en envoyant plusieurs lignes. Cette protection ne suffit pas contre quelqu'un qui obtient plusieurs codes : la distribution physique et la limitation des codes restent nécessaires. Une version avancée devra réduire davantage la corrélation possible par le serveur.
+
+
 Le seuil doit être configurable par établissement. Un seuil élevé protège contre les accusations isolées, mais peut retarder une protection nécessaire. Le canal d'urgence ne doit donc jamais dépendre exclusivement de ce seuil.
 
 ### 8.5 Double contrôle futur
@@ -568,3 +571,33 @@ Contraintes locales à traiter dès le départ :
 ## 24. Conclusion
 
 Écho peut se distinguer si le projet assume une architecture de **serveur aveugle**, une expérience pensée pour un téléphone contrôlé et une gouvernance indépendante. Le cœur n'est pas le chiffrement seul : c'est la transformation de témoignages isolés en signal collectif sans exposer prématurément les victimes.
+
+
+## 25. État de la première base technique
+
+### Implémenté dans le dépôt
+
+- structure Flutter native avec écran leurre, sortie rapide, trois niveaux d'engagement, coffre local simulé et écran des limites ;
+- version Flutter épinglée par FVM ;
+- API Laravel versionnée sous `/api/v1` ;
+- publication des clés publiques des référents ;
+- codes d'inscription anonymes hachés et sessions anonymes opaques ;
+- dépôt idempotent d'enveloppes opaques ;
+- pièces jointes déclarées sous forme chiffrée ;
+- ouverture de dossier au seuil en comptant des voix anonymes indépendantes, ou immédiatement en cas de danger déclaré ;
+- journal d'audit chaîné par empreintes ;
+- accès référent par jetons opaques hachés, expirables, révocables et isolés par établissement ;
+- tests Flutter et tests API Laravel.
+
+### Non encore prêt pour un pilote réel
+
+- chiffrement réel des enveloppes côté Flutter ;
+- stockage local persistant chiffré ;
+- capture et transcodage audio/vidéo ;
+- floutage, distorsion vocale et suppression effective des métadonnées ;
+- authentification complète des référents avec MFA et gestion de session ;
+- téléversement découpé et reprise réseau ;
+- SMS de secours ;
+- partage de clés entre établissement et entité indépendante.
+
+Ces éléments sont volontairement identifiés afin d'éviter qu'un prototype de démonstration soit présenté comme une protection réelle.

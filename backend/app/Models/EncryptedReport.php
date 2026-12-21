@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'school_id',
+    'anonymous_voice_key',
     'client_report_id',
     'encrypted_payload',
     'payload_nonce',

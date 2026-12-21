@@ -13,6 +13,21 @@ class StoreEncryptedReportRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $normalized = [];
+
+        foreach (['correlation_fingerprint', 'content_commitment'] as $field) {
+            if (is_string($this->input($field))) {
+                $normalized[$field] = strtolower($this->input($field));
+            }
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\EncryptedReportController;
+use App\Http\Controllers\Api\V1\EnrollmentExchangeController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReferentCaseController;
 use App\Http\Controllers\Api\V1\ReportEvidenceController;
@@ -13,18 +14,24 @@ Route::prefix('v1')->group(function (): void {
     Route::get('schools/{school}/encryption-keys', SchoolEncryptionKeyController::class)
         ->name('api.v1.schools.encryption-keys');
 
+    Route::post('enrollment/exchange', EnrollmentExchangeController::class)
+        ->middleware('throttle:10,1')
+        ->name('api.v1.enrollment.exchange');
+
     Route::post('reports', [EncryptedReportController::class, 'store'])
-        ->middleware('throttle:20,1')
+        ->middleware(['throttle:20,1', 'anonymous.access'])
         ->name('api.v1.reports.store');
 
     Route::post('reports/{report}/evidence', [ReportEvidenceController::class, 'store'])
-        ->middleware('throttle:40,1')
+        ->middleware(['throttle:40,1', 'anonymous.access'])
         ->name('api.v1.reports.evidence.store');
 
-    Route::middleware('referent.access')->prefix('referent')->group(function (): void {
+    Route::middleware(['throttle:20,1', 'referent.access'])->prefix('referent')->group(function (): void {
         Route::get('cases', [ReferentCaseController::class, 'index'])
             ->name('api.v1.referent.cases.index');
         Route::get('cases/{caseFile}', [ReferentCaseController::class, 'show'])
             ->name('api.v1.referent.cases.show');
+        Route::post('cases/{caseFile}/status', [ReferentCaseController::class, 'update'])
+            ->name('api.v1.referent.cases.status.update');
     });
 });

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreReportEvidenceRequest;
 use App\Http\Resources\ReportEvidenceResource;
 use App\Models\EncryptedReport;
 use App\Models\ReportEvidence;
+use App\Models\School;
 use App\Services\AuditTrailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,12 @@ class ReportEvidenceController
     public function store(StoreReportEvidenceRequest $request, EncryptedReport $report): JsonResponse
     {
         $validated = $request->validated();
+        $anonymousSchool = $request->attributes->get('echoAnonymousSchool');
+
+        abort_unless(
+            $anonymousSchool instanceof School && $anonymousSchool->id === $report->school_id,
+            404,
+        );
 
         $existingEvidence = ReportEvidence::query()
             ->whereBelongsTo($report, 'encryptedReport')

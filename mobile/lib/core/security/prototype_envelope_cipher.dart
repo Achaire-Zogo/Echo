@@ -4,11 +4,6 @@ import 'package:crypto/crypto.dart';
 
 import '../models/echo_report.dart';
 
-/// Cryptographic boundary used only by the first prototype.
-///
-/// It creates commitments and opaque envelopes for the application flow. The
-/// payload encoding is intentionally labeled as a prototype and must be
-/// replaced by audited libsodium-based envelope encryption before a pilot.
 class PrototypeEnvelopeCipher {
   static const prototypeScheme = 'prototype-base64-opaque-envelope';
   static const _demoCorrelationKey = 'echo-demo-school-correlation-key';

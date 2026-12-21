@@ -15,13 +15,6 @@ class CoverAgendaScreen extends StatelessWidget {
           onLongPress: onRevealSecureSpace,
           child: const Text('Agenda scolaire'),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Ouvrir discrètement',
-            onPressed: onRevealSecureSpace,
-            icon: const Icon(Icons.lock_open_rounded),
-          ),
-        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),

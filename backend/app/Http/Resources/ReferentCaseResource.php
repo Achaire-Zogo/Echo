@@ -18,7 +18,7 @@ class ReferentCaseResource extends JsonResource
             ],
             'status' => $this->status->value,
             'urgency_level' => $this->urgency_level->value,
-            'report_count' => $this->report_count,
+            'voice_count' => $this->voice_count,
             'opened_at' => $this->opened_at?->toIso8601String(),
             'status_events' => $this->whenLoaded('statusEvents', fn (): array => $this->statusEvents
                 ->map(fn ($event): array => [

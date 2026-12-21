@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
     'auditable_id',
     'event',
     'context',
+    'canonical_payload',
     'previous_hash',
     'entry_hash',
     'created_at',

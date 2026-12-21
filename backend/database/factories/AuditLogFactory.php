@@ -21,6 +21,7 @@ class AuditLogFactory extends Factory
             'school_id' => School::factory(),
             'event' => 'test.event',
             'context' => [],
+            'canonical_payload' => json_encode(['seed' => $seed]),
             'previous_hash' => $previousHash,
             'entry_hash' => hash('sha256', $previousHash.$seed),
         ];

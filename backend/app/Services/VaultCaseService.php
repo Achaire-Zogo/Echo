@@ -16,13 +16,15 @@ class VaultCaseService
     {
         $report->loadMissing('school');
         $school = $report->school;
-        $matchingReportCount = EncryptedReport::query()
+        $independentVoiceCount = EncryptedReport::query()
             ->whereBelongsTo($school)
             ->where('correlation_fingerprint', $report->correlation_fingerprint)
-            ->count();
+            ->whereNotNull('anonymous_voice_key')
+            ->distinct()
+            ->count('anonymous_voice_key');
 
         $shouldOpen = $report->urgency_level === ReportUrgency::Immediate
-            || $matchingReportCount >= $school->testimony_threshold;
+            || $independentVoiceCount >= $school->testimony_threshold;
 
         if (! $shouldOpen) {
             return null;
@@ -54,7 +56,7 @@ class VaultCaseService
             [
                 'status' => CaseStatus::New,
                 'urgency_level' => $highestUrgency,
-                'report_count' => $matchingReportCount,
+                'voice_count' => $independentVoiceCount,
                 'opened_at' => now(),
             ],
         );
@@ -70,14 +72,14 @@ class VaultCaseService
                 school: $school,
                 auditable: $caseFile,
                 context: [
-                    'matching_report_count' => $matchingReportCount,
+                    'independent_voice_count' => $independentVoiceCount,
                     'trigger' => $report->urgency_level === ReportUrgency::Immediate ? 'immediate' : 'threshold',
                 ],
             );
         }
 
         $caseFile->forceFill([
-            'report_count' => $matchingReportCount,
+            'voice_count' => $independentVoiceCount,
             'urgency_level' => $highestUrgency,
         ])->save();
 

@@ -6,6 +6,7 @@ use App\Enums\ReportStatus;
 use App\Http\Requests\StoreEncryptedReportRequest;
 use App\Http\Resources\EncryptedReportResource;
 use App\Models\EncryptedReport;
+use App\Models\School;
 use App\Services\AuditTrailService;
 use App\Services\VaultCaseService;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,13 @@ class EncryptedReportController
     public function store(StoreEncryptedReportRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $anonymousSchool = $request->attributes->get('echoAnonymousSchool');
+
+        abort_unless(
+            $anonymousSchool instanceof School && $anonymousSchool->id === $validated['school_id'],
+            403,
+            'Ce jeton anonyme ne correspond pas à cet établissement.',
+        );
 
         $existingReport = EncryptedReport::query()
             ->where('school_id', $validated['school_id'])
@@ -33,9 +41,10 @@ class EncryptedReportController
                 ->setStatusCode(202);
         }
 
-        $report = DB::transaction(function () use ($validated): EncryptedReport {
+        $report = DB::transaction(function () use ($request, $validated): EncryptedReport {
             $report = EncryptedReport::create([
                 ...$validated,
+                'anonymous_voice_key' => hash('sha256', $request->attributes->get('echoAnonymousSession')?->id.'|'.$validated['correlation_fingerprint']),
                 'status' => ReportStatus::Sealed,
                 'received_at' => now(),
             ]);

@@ -13,6 +13,15 @@ class StoreReportEvidenceRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('evidence_commitment'))) {
+            $this->merge([
+                'evidence_commitment' => strtolower($this->input('evidence_commitment')),
+            ]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('correlation_fingerprint', 64);
             $table->string('status', 20)->default('new')->index();
             $table->string('urgency_level', 20)->index();
-            $table->unsignedInteger('report_count')->default(0);
+            $table->unsignedInteger('voice_count')->default(0);
             $table->timestamp('opened_at')->useCurrent();
             $table->timestamps();
 

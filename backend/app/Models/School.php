@@ -30,6 +30,16 @@ class School extends Model
         return $this->hasMany(Referent::class);
     }
 
+    public function enrollmentCodes(): HasMany
+    {
+        return $this->hasMany(EnrollmentCode::class);
+    }
+
+    public function anonymousSessions(): HasMany
+    {
+        return $this->hasMany(AnonymousSession::class);
+    }
+
     protected function casts(): array
     {
         return [

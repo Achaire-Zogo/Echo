@@ -40,6 +40,7 @@ class AuditTrailService
             'auditable_id' => $auditable?->getKey(),
             'event' => $event,
             'context' => $context,
+            'canonical_payload' => $canonicalEntry,
             'previous_hash' => $previousHash,
             'entry_hash' => hash('sha256', $previousHash.'|'.$canonicalEntry),
             'created_at' => $createdAt,

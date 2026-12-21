@@ -39,5 +39,31 @@ class SchoolSeeder extends Seeder
                 'valid_until' => now()->addYear(),
             ],
         );
+
+        $demoEnrollmentCode = env('ECHO_ENROLLMENT_DEMO_CODE');
+
+        if (is_string($demoEnrollmentCode) && strlen($demoEnrollmentCode) >= 12) {
+            $school->enrollmentCodes()->firstOrCreate(
+                ['label' => 'Code de démonstration local'],
+                [
+                    'code_hash' => hash('sha256', $demoEnrollmentCode),
+                    'max_uses' => 20,
+                    'use_count' => 0,
+                    'expires_at' => now()->addDays(30),
+                ],
+            );
+        }
+
+        $demoToken = env('ECHO_REFERENT_DEMO_TOKEN');
+
+        if (is_string($demoToken) && strlen($demoToken) >= 32) {
+            $referent->accessTokens()->firstOrCreate(
+                ['name' => 'Jeton de démonstration local'],
+                [
+                    'token_hash' => hash('sha256', $demoToken),
+                    'expires_at' => now()->addDays(30),
+                ],
+            );
+        }
     }
 }

@@ -20,7 +20,7 @@ class CaseFileFactory extends Factory
             'correlation_fingerprint' => hash('sha256', fake()->uuid()),
             'status' => CaseStatus::New,
             'urgency_level' => ReportUrgency::Standard,
-            'report_count' => 3,
+            'voice_count' => 3,
             'opened_at' => now(),
         ];
     }

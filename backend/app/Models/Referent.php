@@ -27,6 +27,11 @@ class Referent extends Model
         return $this->hasMany(ReferentKey::class);
     }
 
+    public function accessTokens(): HasMany
+    {
+        return $this->hasMany(ReferentAccessToken::class);
+    }
+
     protected function casts(): array
     {
         return [
