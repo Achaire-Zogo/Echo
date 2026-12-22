@@ -21,7 +21,7 @@ Slogan : **Parler sans être exposé. Être cru sans être seul.**
 
 Le serveur ne doit jamais recevoir de témoignage en clair. Le chiffrement est effectué côté téléphone ; Laravel orchestre les enveloppes chiffrées, le seuil collectif, le workflow référent et l'audit.
 
-Le prototype actuel met en place les frontières, le flux et les tests. Le mécanisme d'enveloppe Flutter est explicitement un prototype et doit être remplacé par une implémentation libsodium auditée avant tout pilote réel.
+Le prototype actuel met en place les frontières, le flux et les tests. Le client Flutter utilise déjà une enveloppe hybride AES-256-GCM + X25519/HKDF, mais cette composition cryptographique n'a pas encore reçu d'audit indépendant et ne doit pas être présentée comme une protection de production.
 
 ## Démarrage mobile
 
@@ -98,6 +98,41 @@ php artisan echo:create-enrollment-code LYC-PILOTE
 ```
 
 Le mobile ou la démonstration échange ensuite ce code contre une session anonyme via `POST /api/v1/enrollment/exchange`. `ECHO_ENROLLMENT_DEMO_CODE` peut également créer un code local au seeding.
+
+
+## Tableau de bord référent
+
+Le backend inclut une interface web de vigilance pour les référents :
+
+```text
+GET  /referent/login
+GET  /dashboard
+GET  /dashboard/cases/{caseFile}
+POST /dashboard/cases/{caseFile}/status
+```
+
+L'accès se fait en collant le jeton opaque généré par `echo:create-referent-token`. Le serveur ne conserve que son empreinte SHA-256, rattache la session à l'établissement du référent, révoque immédiatement les sessions dont le jeton devient invalide et audite chaque consultation de dossier.
+
+Le tableau affiche :
+
+- les dossiers actifs, nouveaux et urgents ;
+- le nombre de voix indépendantes et de signalements chiffrés ;
+- l'état du coffre à témoignages ;
+- la chronologie des statuts ;
+- les empreintes techniques tronquées ;
+- l'intégrité de la chaîne globale d'audit.
+
+Il ne déchiffre volontairement aucun témoignage : la lecture du contenu exigera un outil séparé utilisant la clé privée du référent. Les fontes Lato et EB Garamond sont auto-hébergées dans `backend/resources/fonts/` afin d'éviter une fuite de navigation vers un service externe.
+
+Pour compiler les assets :
+
+```sh
+cd backend
+npm install
+npm run build
+```
+
+Pendant le développement, lancez ensuite `php artisan serve` puis ouvrez `http://127.0.0.1:8000/referent/login`.
 
 ## Vérification backend
 

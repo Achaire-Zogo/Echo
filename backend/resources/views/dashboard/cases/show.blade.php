@@ -14,7 +14,7 @@
                     <x-urgency-badge :urgency="$caseFile->urgency_level" />
                 </div>
                 <h1 class="mt-4 font-display text-4xl font-semibold tracking-tight text-abyss sm:text-5xl">
-                    Dossier {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($caseFile->id, -8)) }}
+                    Dossier <span class="font-sans tracking-normal">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($caseFile->id, -8)) }}</span>
                 </h1>
                 <p class="mt-4 max-w-2xl text-base leading-7 text-ink/68">
                     {{ $caseFile->voice_count }} voix indépendantes ont déclenché l’ouverture de ce dossier. Les victimes restent séparées du contenu et les signalements demeurent chiffrés.
@@ -80,9 +80,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-abyss/10 px-5 py-4">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <x-urgency-badge :urgency="$report->urgency_level" />
-                                    <span class="inline-flex border border-ink/15 bg-ink/5 px-2 py-1 text-xs font-semibold text-ink/70">
-                                        {{ $report->status instanceof \BackedEnum ? $report->status->value : $report->status }}
-                                    </span>
+                                    <x-report-status-badge :status="$report->status" />
                                 </div>
                                 <p class="text-xs font-semibold text-ink/52">reçu le {{ $report->received_at?->format('d/m/Y à H:i') }}</p>
                             </div>
@@ -94,15 +92,15 @@
                                 </div>
                                 <div>
                                     <dt class="font-semibold text-ink/55">Pièces jointes</dt>
-                                    <dd class="mt-1 font-display text-2xl font-semibold text-abyss">{{ $report->evidence_count }}</dd>
+                                    <dd class="mt-1 font-sans text-2xl font-bold text-abyss">{{ $report->evidence_count }}</dd>
                                 </div>
                                 <div class="sm:col-span-2">
                                     <dt class="font-semibold text-ink/55">Preuve d’intégrité du contenu</dt>
-                                    <dd class="mt-1 break-all font-mono text-xs leading-5 text-ink/78">{{ $report->content_commitment }}</dd>
+                                    <dd class="mt-1 break-all font-mono text-xs leading-5 text-ink/78">{{ substr($report->content_commitment, 0, 16).'…'.substr($report->content_commitment, -10) }}</dd>
                                 </div>
                                 <div class="sm:col-span-2">
                                     <dt class="font-semibold text-ink/55">Nonce de l’enveloppe</dt>
-                                    <dd class="mt-1 break-all font-mono text-xs leading-5 text-ink/55">{{ $report->payload_nonce }}</dd>
+                                    <dd class="mt-1 break-all font-mono text-xs leading-5 text-ink/55">{{ substr($report->payload_nonce, 0, 12).'…'.substr($report->payload_nonce, -8) }}</dd>
                                 </div>
                             </dl>
                         </article>
@@ -145,7 +143,7 @@
                         </div>
                         <div>
                             <dt class="font-semibold text-ink/55">Empreinte de recoupement</dt>
-                            <dd class="mt-1 break-all font-mono text-xs leading-5 text-ink/70">{{ $caseFile->correlation_fingerprint }}</dd>
+                            <dd class="mt-1 break-all font-mono text-xs leading-5 text-ink/70">{{ substr($caseFile->correlation_fingerprint, 0, 16).'…'.substr($caseFile->correlation_fingerprint, -10) }}</dd>
                         </div>
                     </dl>
                 </section>

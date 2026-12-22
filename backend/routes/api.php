@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\CoverAccessController;
 use App\Http\Controllers\Api\V1\EncryptedReportController;
 use App\Http\Controllers\Api\V1\EnrollmentExchangeController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -17,6 +18,14 @@ Route::prefix('v1')->group(function (): void {
     Route::post('enrollment/exchange', EnrollmentExchangeController::class)
         ->middleware('throttle:10,1')
         ->name('api.v1.enrollment.exchange');
+
+    Route::post('cover-access/register', [CoverAccessController::class, 'register'])
+        ->middleware('throttle:8,1')
+        ->name('api.v1.cover-access.register');
+
+    Route::post('cover-access/verify', [CoverAccessController::class, 'verify'])
+        ->middleware('throttle:12,1')
+        ->name('api.v1.cover-access.verify');
 
     Route::post('reports', [EncryptedReportController::class, 'store'])
         ->middleware(['throttle:20,1', 'anonymous.access'])

@@ -14,7 +14,7 @@
             <div class="grid min-w-64 grid-cols-2 border border-abyss/15 bg-paper/70">
                 <div class="border-r border-abyss/15 px-5 py-4">
                     <p class="text-xs font-semibold text-ink/55">Danger immédiat</p>
-                    <p class="mt-1 font-display text-4xl font-semibold text-danger">{{ $statistics['immediate_cases'] }}</p>
+                    <p class="mt-1 font-sans text-4xl font-bold text-danger">{{ $statistics['immediate_cases'] }}</p>
                 </div>
                 <div class="px-5 py-4">
                     <p class="text-xs font-semibold text-ink/55">Journal d’audit</p>
@@ -38,22 +38,22 @@
                 <p class="hidden text-sm text-ink/55 sm:block">seuil collectif : {{ $school->testimony_threshold }} voix indépendantes</p>
             </div>
 
-            <dl class="mt-5 grid border-y border-abyss/15 sm:grid-cols-2 xl:grid-cols-4">
-                <div class="border-b border-abyss/10 px-1 py-5 sm:border-r xl:border-b-0">
+            <dl class="mt-5 grid grid-cols-2 border-y border-abyss/15 xl:grid-cols-4">
+                <div class="border-b border-r border-abyss/10 px-1 py-5 xl:border-b-0">
                     <dt class="text-sm font-semibold text-ink/55">Dossiers actifs</dt>
-                    <dd class="mt-2 font-display text-5xl font-semibold text-abyss">{{ $statistics['active_cases'] }}</dd>
+                    <dd class="mt-2 font-sans text-5xl font-bold text-abyss">{{ $statistics['active_cases'] }}</dd>
                 </div>
-                <div class="border-b border-abyss/10 px-1 py-5 sm:pl-6 xl:border-r xl:border-b-0">
+                <div class="border-b border-abyss/10 px-1 py-5 pl-4 sm:pl-6 xl:border-r xl:border-b-0">
                     <dt class="text-sm font-semibold text-ink/55">Nouveaux dossiers</dt>
-                    <dd class="mt-2 font-display text-5xl font-semibold text-slateblue">{{ $statistics['new_cases'] }}</dd>
+                    <dd class="mt-2 font-sans text-5xl font-bold text-slateblue">{{ $statistics['new_cases'] }}</dd>
                 </div>
-                <div class="border-b border-abyss/10 px-1 py-5 sm:border-r sm:border-b-0">
+                <div class="border-r border-abyss/10 px-1 py-5">
                     <dt class="text-sm font-semibold text-ink/55">Signalements cette semaine</dt>
-                    <dd class="mt-2 font-display text-5xl font-semibold text-lagoon">{{ $statistics['reports_this_week'] }}</dd>
+                    <dd class="mt-2 font-sans text-5xl font-bold text-lagoon">{{ $statistics['reports_this_week'] }}</dd>
                 </div>
-                <div class="px-1 py-5 sm:pl-6">
+                <div class="px-1 py-5 pl-4 sm:pl-6">
                     <dt class="text-sm font-semibold text-ink/55">Témoignages scellés</dt>
-                    <dd class="mt-2 font-display text-5xl font-semibold text-reed">{{ $statistics['sealed_reports'] }}</dd>
+                    <dd class="mt-2 font-sans text-5xl font-bold text-reed">{{ $statistics['sealed_reports'] }}</dd>
                 </div>
             </dl>
         </section>
@@ -91,7 +91,7 @@
                         </a>
                     @empty
                         <div class="border-b border-abyss/15 px-1 py-10">
-                            <p class="font-display text-2xl font-semibold text-abyss">Aucun dossier ouvert</p>
+                            <p class="font-sans text-2xl font-bold text-abyss">Aucun dossier ouvert</p>
                             <p class="mt-2 max-w-lg text-sm leading-6 text-ink/62">
                                 Les signalements scellés resteront inaccessibles jusqu’au seuil collectif ou à une urgence définie.
                             </p>
@@ -112,19 +112,19 @@
                     <dl class="mt-5 space-y-4 text-sm">
                         <div class="flex items-center justify-between border-b border-abyss/10 pb-3">
                             <dt class="text-ink/60">Scellés</dt>
-                            <dd class="font-display text-2xl font-semibold text-reed">{{ $statistics['sealed_reports'] }}</dd>
+                            <dd class="font-sans text-2xl font-bold text-reed">{{ $statistics['sealed_reports'] }}</dd>
                         </div>
                         <div class="flex items-center justify-between border-b border-abyss/10 pb-3">
                             <dt class="text-ink/60">Libérés vers des dossiers</dt>
-                            <dd class="font-display text-2xl font-semibold text-lagoon">{{ $statistics['released_reports'] }}</dd>
+                            <dd class="font-sans text-2xl font-bold text-lagoon">{{ $statistics['released_reports'] }}</dd>
                         </div>
                         <div class="flex items-center justify-between border-b border-abyss/10 pb-3">
                             <dt class="text-ink/60">Pièces déclarées</dt>
-                            <dd class="font-display text-2xl font-semibold text-abyss">{{ $statistics['evidence_count'] }}</dd>
+                            <dd class="font-sans text-2xl font-bold text-abyss">{{ $statistics['evidence_count'] }}</dd>
                         </div>
                         <div class="flex items-center justify-between">
                             <dt class="text-ink/60">Clés référents actives</dt>
-                            <dd class="font-display text-2xl font-semibold text-abyss">{{ $statistics['active_keys'] }}</dd>
+                            <dd class="font-sans text-2xl font-bold text-abyss">{{ $statistics['active_keys'] }}</dd>
                         </div>
                     </dl>
                 </section>
