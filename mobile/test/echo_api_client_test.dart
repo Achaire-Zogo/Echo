@@ -105,6 +105,78 @@ void main() {
   );
 
   test(
+    'cover recovery endpoints send reset payloads and parse responses',
+    () async {
+      final paths = <String>[];
+      final bodies = <Map<String, dynamic>>[];
+      final api = EchoApiClient(
+        baseUrl: 'https://api.example.test/api/v1',
+        httpClient: MockClient((request) async {
+          paths.add(request.url.path);
+          bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+
+          if (request.url.path.endsWith('/recovery-email')) {
+            return http.Response(
+              jsonEncode({
+                'data': {'recovery_email_configured': true},
+              }),
+              200,
+            );
+          }
+          if (request.url.path.endsWith('/recovery/request')) {
+            return http.Response(
+              jsonEncode({
+                'data': {'accepted': true},
+              }),
+              202,
+            );
+          }
+
+          return http.Response(
+            jsonEncode({
+              'data': {'reset': true},
+            }),
+            200,
+          );
+        }),
+      );
+
+      final configured = await api.updateCoverRecoveryEmail(
+        schoolId: schoolId,
+        installationId: reportId,
+        accessCode: '5317',
+        recoveryEmail: 'eleve@example.test',
+      );
+      await api.requestCoverResetCode(
+        schoolId: schoolId,
+        installationId: reportId,
+      );
+      final reset = await api.consumeCoverResetCode(
+        schoolId: schoolId,
+        installationId: reportId,
+        resetCode: '123456',
+        newAccessCode: '9426',
+      );
+
+      expect(configured, isTrue);
+      expect(reset, isTrue);
+      expect(paths, [
+        '/api/v1/cover-access/recovery-email',
+        '/api/v1/cover-access/recovery/request',
+        '/api/v1/cover-access/recovery/consume',
+      ]);
+      expect(bodies[0]['access_code'], '5317');
+      expect(bodies[0]['recovery_email'], 'eleve@example.test');
+      expect(bodies[2], {
+        'school_id': schoolId,
+        'installation_id': reportId,
+        'reset_code': '123456',
+        'access_code': '9426',
+      });
+    },
+  );
+
+  test(
     'report submission sends the bearer token and opaque envelope fields',
     () async {
       late http.Request capturedRequest;

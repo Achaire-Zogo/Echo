@@ -113,6 +113,49 @@ Réponse implémentée :
 
 Ces routes sont limitées en débit. Elles créent tout de même une métadonnée pseudonyme d'usage : un déploiement réel doit évaluer si cette vérification doit rester locale ou être confiée à un service séparé.
 
+## POST /api/v1/cover-access/recovery-email
+
+Enregistre ou retire l'adresse facultative de récupération. Le code actuel est exigé afin qu'une personne trouvant l'espace déverrouillé ne puisse pas rediriger la récupération sans connaître le PIN.
+
+```json
+{
+  "school_id": "uuid",
+  "installation_id": "uuid",
+  "access_code": "5317",
+  "recovery_email": "adresse@example.org"
+}
+```
+
+`recovery_email` peut être `null` pour désactiver la récupération. Le serveur la chiffre au repos avec le cast Eloquent `encrypted`, mais peut techniquement la déchiffrer pour envoyer le message ; cette adresse reste une donnée potentiellement rattachable et doit être présentée comme un compromis.
+
+## POST /api/v1/cover-access/recovery/request
+
+Demande un code à 6 chiffres. La réponse est toujours `202` avec `accepted: true`, qu'une adresse existe ou non, afin de ne pas révéler la configuration.
+
+```json
+{
+  "school_id": "uuid",
+  "installation_id": "uuid"
+}
+```
+
+Le code expire après 10 minutes, est stocké uniquement sous forme de HMAC et est invalidé après consommation. Cinq tentatives erronées le rendent inutilisable.
+
+## POST /api/v1/cover-access/recovery/consume
+
+Consomme le code reçu et remplace le PIN :
+
+```json
+{
+  "school_id": "uuid",
+  "installation_id": "uuid",
+  "reset_code": "123456",
+  "access_code": "nouveau-code"
+}
+```
+
+Réponse implémentée : `{ "data": { "reset": true } }`. Un code incorrect, expiré ou verrouillé reçoit `410` sans distinguer publiquement la cause.
+
 ## POST /api/v1/reports
 
 ```json

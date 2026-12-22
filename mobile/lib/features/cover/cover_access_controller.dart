@@ -133,11 +133,15 @@ class CoverAccessController extends ChangeNotifier {
     await registerAccessCode(newAccessCode);
   }
 
-  Future<void> updateRecoveryEmail(String? recoveryEmail) async {
+  Future<void> updateRecoveryEmail(
+    String? recoveryEmail, {
+    required String currentAccessCode,
+  }) async {
     await loadIfNeeded();
     final configured = await _apiClient.updateCoverRecoveryEmail(
       schoolId: _schoolId,
       installationId: _installationId!,
+      accessCode: currentAccessCode.trim().toUpperCase(),
       recoveryEmail: recoveryEmail?.trim().isEmpty == true
           ? null
           : recoveryEmail?.trim(),

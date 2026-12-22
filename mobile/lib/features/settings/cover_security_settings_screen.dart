@@ -24,6 +24,7 @@ class _CoverSecuritySettingsScreenState
   final _newPinController = TextEditingController();
   final _confirmPinController = TextEditingController();
   final _emailController = TextEditingController();
+  final _emailPinController = TextEditingController();
   bool _savingPin = false;
   bool _savingEmail = false;
 
@@ -33,6 +34,7 @@ class _CoverSecuritySettingsScreenState
     _newPinController.dispose();
     _confirmPinController.dispose();
     _emailController.dispose();
+    _emailPinController.dispose();
     super.dispose();
   }
 
@@ -128,6 +130,11 @@ class _CoverSecuritySettingsScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _pinField(
+                  controller: _emailPinController,
+                  label: 'Code actuel',
+                ),
+                const SizedBox(height: 12),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -236,10 +243,14 @@ class _CoverSecuritySettingsScreenState
     }
     setState(() => _savingEmail = true);
     try {
-      await widget.accessController.updateRecoveryEmail(_emailController.text);
+      await widget.accessController.updateRecoveryEmail(
+        _emailController.text,
+        currentAccessCode: _emailPinController.text,
+      );
       if (!mounted) {
         return;
       }
+      _emailPinController.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Adresse de récupération enregistrée.')),
       );

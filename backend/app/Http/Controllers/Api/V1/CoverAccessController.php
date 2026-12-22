@@ -44,14 +44,16 @@ class CoverAccessController
 
     public function updateRecoveryEmail(Request $request): JsonResponse
     {
-        $validated = $this->validateInstallationPayload($request, [
+        $validated = $this->validatePayload($request, [
             'recovery_email' => ['nullable', 'email', 'max:255'],
         ]);
 
         $credential = $this->credentialFor($validated);
-        if ($credential === null) {
+        $codeMatches = $credential !== null
+            && hash_equals($credential->code_hash, $this->hashCode($validated));
+        if (! $codeMatches) {
             return response()->json([
-                'message' => 'Configurez d’abord le code de camouflage.',
+                'message' => 'Code ou installation non reconnu.',
             ], 404);
         }
 

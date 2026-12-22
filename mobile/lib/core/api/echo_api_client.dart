@@ -243,6 +243,7 @@ class EchoApiClient {
   Future<bool> updateCoverRecoveryEmail({
     required String schoolId,
     required String installationId,
+    required String accessCode,
     String? recoveryEmail,
   }) async {
     final json = await _sendJson(
@@ -251,6 +252,7 @@ class EchoApiClient {
       body: {
         'school_id': schoolId,
         'installation_id': installationId,
+        'access_code': accessCode,
         'recovery_email': ?recoveryEmail,
       },
       expectedStatuses: {200},

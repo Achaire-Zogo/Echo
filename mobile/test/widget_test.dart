@@ -29,6 +29,20 @@ void main() {
     expect(find.byTooltip('Ajouter'), findsOneWidget);
   });
 
+  testWidgets('the animated splash yields to the agenda cover', (tester) async {
+    await tester.pumpWidget(const EchoApp());
+
+    expect(find.text('Agenda scolaire'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('Votre agenda est vide'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Votre agenda est vide'), findsOneWidget);
+    expect(find.byTooltip('Ajouter'), findsOneWidget);
+  });
+
   testWidgets(
     'the configured code typed as an agenda title is verified and reveals the secure space',
     (tester) async {
@@ -72,6 +86,49 @@ void main() {
 
     expect(find.text('Réviser les verbes irréguliers'), findsOneWidget);
     expect(find.textContaining('Pages 12 à 15'), findsOneWidget);
+  });
+
+  testWidgets('secure settings can change the PIN and save a recovery email', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final coverController = await createCoverController();
+    addTearDown(coverController.dispose);
+    await tester.pumpWidget(
+      EchoApp(showSplash: false, coverAccessController: coverController),
+    );
+    await tester.pumpAndSettle();
+    await revealSecureSpaceThroughCoverCode(tester);
+
+    await tester.tap(find.byTooltip('Code et récupération'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Changer le code PIN'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), '5317');
+    await tester.enterText(find.byType(TextFormField).at(1), '9426');
+    await tester.enterText(find.byType(TextFormField).at(2), '9426');
+    await tester.tap(find.text('Changer le code'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Le code a été changé.'), findsOneWidget);
+    expect(coverController.matchesConfiguredCode('9426'), isTrue);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(3), '9426');
+    await tester.enterText(
+      find.byType(TextFormField).at(4),
+      'eleve@example.test',
+    );
+    await tester.tap(find.text('Enregistrer l’adresse'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Adresse de récupération enregistrée.'), findsOneWidget);
+    expect(coverController.recoveryEmailConfigured, isTrue);
   });
 
   testWidgets(
@@ -142,7 +199,18 @@ Future<CoverAccessController> createCoverController() async {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       return http.Response(
         jsonEncode({
-          'data': {'verified': body['access_code'] == '5317'},
+          'data': {
+            'verified':
+                body['access_code'] == '5317' || body['access_code'] == '9426',
+          },
+        }),
+        200,
+      );
+    }
+    if (request.url.path.endsWith('/cover-access/recovery-email')) {
+      return http.Response(
+        jsonEncode({
+          'data': {'recovery_email_configured': true},
         }),
         200,
       );
