@@ -27,9 +27,14 @@ Dans beaucoup de situations de harcèlement, la victime ne manque pas seulement 
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/agenda-cover.jpg" width="230" alt="Agenda camouflé"/><br/><sub>Surface d’agenda</sub></td>
-    <td align="center"><img src="docs/screenshots/agenda-form.jpg" width="230" alt="Formulaire agenda"/><br/><sub>Ajout crédible d’un élément</sub></td>
-    <td align="center"><img src="docs/screenshots/secure-home.jpg" width="230" alt="Espace sécurisé"/><br/><sub>Espace sécurisé</sub></td>
+    <td align="center"><img src="docs/screenshots/agenda-empty.jpg" width="210" alt="Agenda vide"/><br/><sub>Agenda vide au premier lancement</sub></td>
+    <td align="center"><img src="docs/screenshots/agenda-cover.jpg" width="210" alt="Agenda rempli"/><br/><sub>Exemple après remplissage par l’élève</sub></td>
+    <td align="center"><img src="docs/screenshots/agenda-form.jpg" width="210" alt="Formulaire agenda"/><br/><sub>Ajout crédible d’un élément</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/secure-home.jpg" width="210" alt="Espace sécurisé"/><br/><sub>Espace sécurisé</sub></td>
+    <td align="center"><img src="docs/screenshots/security-settings.jpg" width="210" alt="Réglages code et récupération"/><br/><sub>Changement de PIN et récupération</sub></td>
+    <td></td>
   </tr>
 </table>
 
