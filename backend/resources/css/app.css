@@ -1,9 +1,151 @@
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/lato-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/lato-600.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/lato-700.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/eb-garamond-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/eb-garamond-700.woff2') format('woff2');
+}
+
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Lato', ui-sans-serif, sans-serif;
+    --font-display: 'EB Garamond', ui-serif, serif;
+    --color-shell: #eaf3f0;
+    --color-paper: #f8fbfa;
+    --color-ink: #182725;
+    --color-abyss: #103532;
+    --color-lagoon: #176b62;
+    --color-reed: #4e8d80;
+    --color-mist: #c9dcd6;
+    --color-foam: #f1f8f5;
+    --color-signal: #c87721;
+    --color-danger: #9f3d38;
+    --color-slateblue: #3d5f78;
+}
+
+.echo-atmosphere {
+    background:
+        radial-gradient(circle at 88% -10%, rgb(23 107 98 / 0.16), transparent 30rem),
+        radial-gradient(circle at 4% 110%, rgb(200 119 33 / 0.10), transparent 24rem),
+        repeating-linear-gradient(90deg, transparent 0 5.4rem, rgb(16 53 50 / 0.035) 5.4rem calc(5.4rem + 1px)),
+        var(--color-shell);
+}
+
+.echo-mark {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(241 248 245 / 0.35);
+    border-radius: 999px;
+}
+
+.echo-mark::before,
+.echo-mark::after {
+    position: absolute;
+    content: '';
+    border: 1px solid rgb(241 248 245 / 0.48);
+    border-radius: 999px;
+}
+
+.echo-mark::before {
+    inset: 0.58rem;
+}
+
+.echo-mark::after {
+    inset: 1.12rem;
+    background: #f1f8f5;
+}
+
+.echo-line {
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-lagoon), transparent);
+}
+
+.rise-in {
+    animation: rise-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.case-row {
+    transition: border-color 160ms ease, transform 160ms ease, background-color 160ms ease;
+}
+
+.case-row:hover,
+.case-row:focus-visible {
+    transform: translateX(0.25rem);
+}
+
+.urgent-dot {
+    animation: urgent-pulse 1.8s ease-out infinite;
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.55rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes urgent-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgb(159 61 56 / 0.34);
+    }
+    75% {
+        box-shadow: 0 0 0 0.55rem rgb(159 61 56 / 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgb(159 61 56 / 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

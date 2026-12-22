@@ -73,12 +73,19 @@ class DashboardController
                 ->count(),
         ];
 
+        $reportCountsByFingerprint = EncryptedReport::query()
+            ->whereBelongsTo($school)
+            ->selectRaw('correlation_fingerprint, count(*) as aggregate')
+            ->groupBy('correlation_fingerprint')
+            ->pluck('aggregate', 'correlation_fingerprint');
+
         return view('dashboard.index', [
             'referent' => $referent,
             'school' => $school,
             'caseFiles' => $caseFiles,
             'statistics' => $statistics,
             'statusCounts' => $statusCounts,
+            'reportCountsByFingerprint' => $reportCountsByFingerprint,
             'auditEntries' => AuditLog::query()
                 ->whereBelongsTo($school)
                 ->latest('sequence')
