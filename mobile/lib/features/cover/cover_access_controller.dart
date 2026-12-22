@@ -21,6 +21,8 @@ class CoverAccessController extends ChangeNotifier {
   static const _accessCodeHashKey = 'echo.cover.access_code_hash';
   static const _agendaEntriesKey = 'echo.cover.agenda_entries';
   static const _serverVerifiedAtKey = 'echo.cover.server_verified_at';
+  static const _recoveryEmailConfiguredKey =
+      'echo.cover.recovery_email_configured';
 
   final EchoApiClient _apiClient;
   final bool _ownsApiClient;
@@ -33,6 +35,8 @@ class CoverAccessController extends ChangeNotifier {
 
   bool get isLoaded => _loaded;
   bool get isConfigured => _accessCodeHash != null;
+  bool get recoveryEmailConfigured =>
+      _preferences?.getBool(_recoveryEmailConfiguredKey) ?? false;
   String? get installationId => _installationId;
   List<AgendaEntry> get entries => List.unmodifiable(_entries);
 
@@ -112,6 +116,69 @@ class CoverAccessController extends ChangeNotifier {
           ? CoverAccessVerificationResult.verified
           : CoverAccessVerificationResult.unavailable;
     }
+  }
+
+  Future<void> changeAccessCode({
+    required String currentAccessCode,
+    required String newAccessCode,
+  }) async {
+    final verified = await verifyAccessCode(currentAccessCode);
+    if (verified != CoverAccessVerificationResult.verified) {
+      throw const EchoApiException(
+        statusCode: 0,
+        message: 'Le code actuel n’a pas été reconnu.',
+      );
+    }
+
+    await registerAccessCode(newAccessCode);
+  }
+
+  Future<void> updateRecoveryEmail(String? recoveryEmail) async {
+    await loadIfNeeded();
+    final configured = await _apiClient.updateCoverRecoveryEmail(
+      schoolId: _schoolId,
+      installationId: _installationId!,
+      recoveryEmail: recoveryEmail?.trim().isEmpty == true
+          ? null
+          : recoveryEmail?.trim(),
+    );
+    await _preferences!.setBool(_recoveryEmailConfiguredKey, configured);
+    notifyListeners();
+  }
+
+  Future<void> requestResetCode() async {
+    await loadIfNeeded();
+    await _apiClient.requestCoverResetCode(
+      schoolId: _schoolId,
+      installationId: _installationId!,
+    );
+  }
+
+  Future<void> completeReset({
+    required String resetCode,
+    required String newAccessCode,
+  }) async {
+    await loadIfNeeded();
+    final reset = await _apiClient.consumeCoverResetCode(
+      schoolId: _schoolId,
+      installationId: _installationId!,
+      resetCode: resetCode.trim(),
+      newAccessCode: newAccessCode.trim().toUpperCase(),
+    );
+    if (!reset) {
+      throw const EchoApiException(
+        statusCode: 0,
+        message: 'La réinitialisation a été refusée.',
+      );
+    }
+
+    _accessCodeHash = localHashFor(newAccessCode);
+    await _preferences!.setString(_accessCodeHashKey, _accessCodeHash!);
+    await _preferences!.setString(
+      _serverVerifiedAtKey,
+      DateTime.now().toUtc().toIso8601String(),
+    );
+    notifyListeners();
   }
 
   Future<void> addAgendaEntry(AgendaEntry entry) async {

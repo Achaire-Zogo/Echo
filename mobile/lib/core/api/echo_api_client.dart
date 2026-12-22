@@ -240,6 +240,58 @@ class EchoApiClient {
     return _dataObject(json)['verified'] == true;
   }
 
+  Future<bool> updateCoverRecoveryEmail({
+    required String schoolId,
+    required String installationId,
+    String? recoveryEmail,
+  }) async {
+    final json = await _sendJson(
+      'POST',
+      'cover-access/recovery-email',
+      body: {
+        'school_id': schoolId,
+        'installation_id': installationId,
+        'recovery_email': ?recoveryEmail,
+      },
+      expectedStatuses: {200},
+    );
+
+    return _dataObject(json)['recovery_email_configured'] == true;
+  }
+
+  Future<void> requestCoverResetCode({
+    required String schoolId,
+    required String installationId,
+  }) async {
+    await _sendJson(
+      'POST',
+      'cover-access/recovery/request',
+      body: {'school_id': schoolId, 'installation_id': installationId},
+      expectedStatuses: {202},
+    );
+  }
+
+  Future<bool> consumeCoverResetCode({
+    required String schoolId,
+    required String installationId,
+    required String resetCode,
+    required String newAccessCode,
+  }) async {
+    final json = await _sendJson(
+      'POST',
+      'cover-access/recovery/consume',
+      body: {
+        'school_id': schoolId,
+        'installation_id': installationId,
+        'reset_code': resetCode,
+        'access_code': newAccessCode,
+      },
+      expectedStatuses: {200},
+    );
+
+    return _dataObject(json)['reset'] == true;
+  }
+
   Future<EncryptedReportReceipt> submitEncryptedReport({
     required String anonymousToken,
     required String schoolId,

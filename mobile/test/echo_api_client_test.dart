@@ -60,6 +60,51 @@ void main() {
   );
 
   test(
+    'cover access registration and verification use the dedicated endpoints',
+    () async {
+      final paths = <String>[];
+      final api = EchoApiClient(
+        baseUrl: 'https://api.example.test/api/v1',
+        httpClient: MockClient((request) async {
+          paths.add(request.url.path);
+          if (request.url.path.endsWith('/cover-access/register')) {
+            return http.Response(
+              jsonEncode({
+                'data': {'registered': true},
+              }),
+              201,
+            );
+          }
+
+          return http.Response(
+            jsonEncode({
+              'data': {'verified': true},
+            }),
+            200,
+          );
+        }),
+      );
+
+      await api.registerCoverAccess(
+        schoolId: schoolId,
+        installationId: reportId,
+        accessCode: '5317',
+      );
+      final verified = await api.verifyCoverAccess(
+        schoolId: schoolId,
+        installationId: reportId,
+        accessCode: '5317',
+      );
+
+      expect(paths, [
+        '/api/v1/cover-access/register',
+        '/api/v1/cover-access/verify',
+      ]);
+      expect(verified, isTrue);
+    },
+  );
+
+  test(
     'report submission sends the bearer token and opaque envelope fields',
     () async {
       late http.Request capturedRequest;

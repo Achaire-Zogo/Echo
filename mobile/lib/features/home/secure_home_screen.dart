@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/echo_report.dart';
 import '../../core/services/report_vault_controller.dart';
+import '../cover/cover_access_controller.dart';
 import '../../core/theme/echo_theme.dart';
 import '../report/report_composer_screen.dart';
+import '../settings/cover_security_settings_screen.dart';
 import '../safety/safety_screen.dart';
-import '../shared/echo_wave_mark.dart';
 import '../vault/vault_status_screen.dart';
 
 class SecureHomeScreen extends StatelessWidget {
@@ -13,10 +14,12 @@ class SecureHomeScreen extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onQuickExit,
+    required this.accessController,
   });
 
   final ReportVaultController controller;
   final VoidCallback onQuickExit;
+  final CoverAccessController accessController;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +33,29 @@ class SecureHomeScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const EchoWaveMark(size: 54),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.asset(
+                        'assets/logo/echo_logo.png',
+                        width: 54,
+                        height: 54,
+                      ),
+                    ),
                     const Spacer(),
+                    IconButton.filledTonal(
+                      tooltip: 'Code et récupération',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => CoverSecuritySettingsScreen(
+                              accessController: accessController,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.settings_outlined),
+                    ),
+                    const SizedBox(width: 8),
                     IconButton.filledTonal(
                       tooltip: 'Sortie rapide',
                       onPressed: () {

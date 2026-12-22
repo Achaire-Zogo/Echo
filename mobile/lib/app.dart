@@ -5,12 +5,19 @@ import 'core/theme/echo_theme.dart';
 import 'features/cover/cover_access_controller.dart';
 import 'features/cover/cover_agenda_screen.dart';
 import 'features/home/secure_home_screen.dart';
+import 'features/shared/animated_splash_screen.dart';
 
 class EchoApp extends StatefulWidget {
-  const EchoApp({super.key, this.vaultController, this.coverAccessController});
+  const EchoApp({
+    super.key,
+    this.vaultController,
+    this.coverAccessController,
+    this.showSplash = true,
+  });
 
   final ReportVaultController? vaultController;
   final CoverAccessController? coverAccessController;
+  final bool showSplash;
 
   @override
   State<EchoApp> createState() => _EchoAppState();
@@ -22,6 +29,7 @@ class _EchoAppState extends State<EchoApp> {
   late final bool _ownsVaultController;
   late final bool _ownsCoverAccessController;
   bool _secureSpaceVisible = false;
+  late bool _splashVisible = widget.showSplash;
 
   @override
   void initState() {
@@ -53,10 +61,16 @@ class _EchoAppState extends State<EchoApp> {
       theme: EchoTheme.secure(),
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 180),
-        child: _secureSpaceVisible
+        child: _splashVisible
+            ? AnimatedSplashScreen(
+                key: const ValueKey('splash'),
+                onComplete: () => setState(() => _splashVisible = false),
+              )
+            : _secureSpaceVisible
             ? SecureHomeScreen(
                 key: const ValueKey('secure'),
                 controller: _vaultController,
+                accessController: _coverAccessController,
                 onQuickExit: () => setState(() => _secureSpaceVisible = false),
               )
             : Theme(

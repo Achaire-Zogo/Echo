@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:echo_mobile/core/models/echo_report.dart';
+import 'package:echo_mobile/core/models/report_attachment.dart';
 import 'package:echo_mobile/core/security/hybrid_envelope_cipher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,6 +22,17 @@ void main() {
         mode: EngagementMode.report,
         urgency: ReportUrgency.standard,
         createdAt: DateTime.utc(2026),
+        attachments: [
+          ReportAttachment(
+            id: 'attachment-1',
+            type: AttachmentMediaType.image,
+            path: '/private/image.jpg',
+            fileName: 'image.jpg',
+            sizeBytes: 1200,
+            sha256: 'a' * 64,
+            createdAt: DateTime.utc(2026),
+          ),
+        ],
         recipients: [
           EncryptionRecipientPublicKey(
             recipientKeyId: 'recipient-key-1',
@@ -42,6 +54,8 @@ void main() {
 
       expect(plaintext, contains('Un incident répété après les cours.'));
       expect(plaintext, contains('élève x'));
+      expect(plaintext, contains('image.jpg'));
+      expect(plaintext, isNot(contains('/private/image.jpg')));
     },
   );
 

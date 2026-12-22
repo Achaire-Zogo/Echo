@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/security/prototype_id_generator.dart';
 import 'agenda_entry.dart';
 import 'cover_access_controller.dart';
+import 'pin_recovery_dialog.dart';
 
 class CoverAgendaScreen extends StatefulWidget {
   const CoverAgendaScreen({
@@ -50,48 +51,30 @@ class _CoverAgendaScreenState extends State<CoverAgendaScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Lundi 21 décembre',
-                      style: theme.textTheme.titleLarge,
-                    ),
+                    Text('Aujourd’hui', style: theme.textTheme.titleLarge),
                     const SizedBox(height: 8),
                     Text(
-                      '${4 + entries.length} cours · 2 devoirs · 1 rappel',
+                      entries.isEmpty
+                          ? 'Aucun élément — utilisez + pour commencer'
+                          : '${entries.length} élément(s) ajouté(s)',
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 18),
-              ...entries.map(
-                (entry) => _SavedAgendaItem(
-                  entry: entry,
-                  onToggle: () =>
-                      widget.accessController.toggleAgendaEntry(entry.id),
-                  onDelete: () =>
-                      widget.accessController.removeAgendaEntry(entry.id),
+              if (entries.isEmpty)
+                const _EmptyAgendaState()
+              else
+                ...entries.map(
+                  (entry) => _SavedAgendaItem(
+                    entry: entry,
+                    onToggle: () =>
+                        widget.accessController.toggleAgendaEntry(entry.id),
+                    onDelete: () =>
+                        widget.accessController.removeAgendaEntry(entry.id),
+                  ),
                 ),
-              ),
-              const _AgendaItem(
-                time: '08:00',
-                subject: 'Mathématiques',
-                detail: 'Exercices 4 à 8 — chapitre 6',
-              ),
-              const _AgendaItem(
-                time: '10:00',
-                subject: 'Histoire',
-                detail: 'Réviser la carte de l’Afrique centrale',
-              ),
-              const _AgendaItem(
-                time: '13:00',
-                subject: 'Physique',
-                detail: 'Contrôle court mercredi',
-              ),
-              const _AgendaItem(
-                time: '15:00',
-                subject: 'Français',
-                detail: 'Lecture : chapitre 3',
-              ),
             ],
           );
         },
@@ -253,10 +236,35 @@ class _AgendaEntryComposerScreenState extends State<AgendaEntryComposerScreen> {
                   : const Icon(Icons.check_rounded),
               label: const Text('Valider'),
             ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: _checking ? null : _showPinRecovery,
+              child: const Text('Code oublié ?'),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _showPinRecovery() async {
+    final reset = await showDialog<bool>(
+      context: context,
+      builder: (_) =>
+          PinRecoveryDialog(accessController: widget.accessController),
+    );
+    if (!mounted) {
+      return;
+    }
+    if (reset == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Code réinitialisé. Utilisez le nouveau code comme titre.',
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _submit() async {
@@ -427,50 +435,35 @@ class _AccessCodeSetupDialogState extends State<_AccessCodeSetupDialog> {
   }
 }
 
-class _AgendaItem extends StatelessWidget {
-  const _AgendaItem({
-    required this.time,
-    required this.subject,
-    required this.detail,
-  });
-
-  final String time;
-  final String subject;
-  final String detail;
+class _EmptyAgendaState extends StatelessWidget {
+  const _EmptyAgendaState();
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE3E8F4)),
+      ),
+      child: Column(
         children: [
-          SizedBox(
-            width: 56,
-            child: Text(
-              time,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Colors.indigo,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+          Icon(
+            Icons.edit_calendar_outlined,
+            size: 42,
+            color: Colors.indigo.shade300,
           ),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(subject, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(detail, style: Theme.of(context).textTheme.bodyMedium),
-                ],
-              ),
-            ),
+          const SizedBox(height: 12),
+          Text(
+            'Votre agenda est vide',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Ajoutez vos cours, devoirs et rappels avec le bouton +.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),

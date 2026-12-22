@@ -1,145 +1,343 @@
-# Écho
+<p align="center">
+  <img src="mobile/assets/logo/echo_logo.png" alt="Logo Écho" width="128" />
+</p>
 
-Application mobile chiffrée de documentation et de signalement du harcèlement scolaire.
+<h1 align="center">Écho</h1>
 
-Slogan : **Parler sans être exposé. Être cru sans être seul.**
+<p align="center">
+  <strong>Parler sans être exposé. Être cru sans être seul.</strong><br/>
+  Application mobile camouflée et backend aveugle pour documenter puis signaler le harcèlement scolaire.
+</p>
 
-## Structure
+---
 
-- `mobile/` : application Flutter native, SDK épinglé avec FVM ;
-- `backend/` : API Laravel servant de serveur aveugle ;
-- `docs/` : dossier technique, modèle de menace, contrat API et scénario de démonstration.
+## Pourquoi Écho ?
 
-## Documents principaux
+Dans beaucoup de situations de harcèlement, la victime ne manque pas seulement d’un formulaire : elle craint les représailles, le téléphone peut être inspecté, le réseau est instable et l’autorité locale n’est pas toujours perçue comme neutre.
 
-- [Dossier technique complet](docs/technical-dossier.md)
-- [Contrat API](docs/api-contract.md)
-- [Menaces et réponses](docs/threat-model.md)
-- [Scénario de démonstration](docs/demo-scenario.md)
+Écho répond à ces contraintes avec trois idées complémentaires :
 
-## Principe de sécurité
+1. **Camouflage crédible** — l’application s’ouvre comme un agenda scolaire utilisable, pas comme un faux écran décoratif.
+2. **Serveur aveugle** — les témoignages sont chiffrés sur le téléphone avant l’envoi ; Laravel ne lit pas les récits.
+3. **Voix collectives** — plusieurs signalements indépendants visant une même situation peuvent atteindre un seuil et déclencher l’examen sans exiger qu’une victime se dévoile immédiatement.
 
-Le serveur ne doit jamais recevoir de témoignage en clair. Le chiffrement est effectué côté téléphone ; Laravel orchestre les enveloppes chiffrées, le seuil collectif, le workflow référent et l'audit.
+> Écho est un prototype technique sérieux, pas encore un produit prêt pour un déploiement réel auprès de mineurs. Les limites sont explicitement listées plus bas.
 
-Le prototype actuel met en place les frontières, le flux et les tests. Le client Flutter utilise déjà une enveloppe hybride AES-256-GCM + X25519/HKDF, mais cette composition cryptographique n'a pas encore reçu d'audit indépendant et ne doit pas être présentée comme une protection de production.
+## Aperçu visuel
 
-## Démarrage mobile
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/agenda-cover.jpg" width="230" alt="Agenda camouflé"/><br/><sub>Surface d’agenda</sub></td>
+    <td align="center"><img src="docs/screenshots/agenda-form.jpg" width="230" alt="Formulaire agenda"/><br/><sub>Ajout crédible d’un élément</sub></td>
+    <td align="center"><img src="docs/screenshots/secure-home.jpg" width="230" alt="Espace sécurisé"/><br/><sub>Espace sécurisé</sub></td>
+  </tr>
+</table>
 
-```sh
-fvm use 3.41.6
-cd mobile
-fvm flutter pub get
-fvm flutter analyze
-fvm flutter test
+La version actuelle ajoute aussi :
+
+- un **splash screen animé** au lancement ;
+- un agenda **initialement vide**, rempli uniquement par l’utilisateur ;
+- un changement de code PIN depuis l’espace sécurisé ;
+- une adresse e-mail facultative de récupération avec code de réinitialisation ;
+- la capture ou l’import audio, vidéo et image dans le compositeur de témoignage.
+
+## Parcours utilisateur
+
+### Camouflage et accès sécurisé
+
+```mermaid
+flowchart LR
+    A[Ouverture de l'application] --> B[Splash animé]
+    B --> C[Agenda vide ou rempli par l'élève]
+    C -->|Bouton +| D[Formulaire ordinaire]
+    D -->|Titre normal| E[Élément d'agenda enregistré]
+    D -->|Titre = code PIN| F[Vérification backend]
+    F -->|Code reconnu| G[Espace sécurisé Écho]
+    F -->|Code refusé| H[Comportement discret / agenda]
 ```
 
-L'application s'ouvre toujours sur un écran d'agenda scolaire. Le bouton `+` sert à créer de vrais éléments d'agenda persistés localement. Au premier usage, l'élève configure un code court ; ensuite, saisir uniquement ce code comme titre d'un élément puis valider déclenche la vérification côté backend et ouvre l'espace sécurisé. Un titre différent est enregistré comme un élément d'agenda ordinaire, ce qui préserve le camouflage.
+Le point important est que le formulaire d’agenda n’est pas une simple couverture visuelle : il fonctionne réellement. L’élève peut ajouter, cocher et supprimer ses cours, devoirs et rappels.
 
-### URL du backend
+### Trois niveaux dans l’espace sécurisé
 
-La configuration centralisée se trouve dans `mobile/lib/core/config/api_config.dart`. Par défaut, le client API utilise `http://10.0.2.2:8000/api/v1`, valeur adaptée à un émulateur Android dont Laravel tourne sur la machine hôte.
+| Niveau | Usage | Envoi réseau |
+| --- | --- | --- |
+| **Parler** | écrire librement, sans engagement | non |
+| **Documenter** | conserver des éléments datés et leurs empreintes | non, sauf décision ultérieure |
+| **Signaler** | créer une enveloppe chiffrée destinée au référent choisi | oui, après synchronisation |
 
-Pour un téléphone physique en développement, utilisez de préférence la redirection USB plutôt qu'une IP locale en clair :
+### Coffre à témoignages
+
+```mermaid
+sequenceDiagram
+    participant A as Victime A
+    participant B as Victime B
+    participant C as Victime C
+    participant S as Serveur aveugle
+    participant R as Référent
+
+    A->>S: Enveloppe chiffrée + empreinte de recoupement
+    B->>S: Enveloppe chiffrée + même empreinte
+    C->>S: Enveloppe chiffrée + même empreinte
+    S->>S: Compte les voix indépendantes
+    S->>R: Seuil atteint / dossier à examiner
+    R->>S: Consultation auditée
+```
+
+Le serveur compte des empreintes et des voix indépendantes, mais ne déchiffre pas les témoignages. La lecture finale exige la clé privée du destinataire.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph T[Téléphone — zone sensible]
+      UI[Flutter natif]
+      AG[Agenda camouflé persistant]
+      MED[Capture/import médias]
+      VAULT[Brouillons et coffre local]
+      CRYPTO[Chiffrement AES-256-GCM<br/>+ enveloppe X25519/HKDF]
+    end
+
+    subgraph B[Backend Laravel — serveur aveugle]
+      API[API v1]
+      DB[(Enveloppes chiffrées)]
+      FP[Empreintes de recoupement]
+      AUDIT[Journal d'audit chaîné]
+      MAIL[Codes de récupération]
+    end
+
+    subgraph R[Référent]
+      DASH[Dashboard Blade]
+      KEY[Clé privée locale — outil futur]
+    end
+
+    UI --> AG
+    UI --> VAULT
+    MED --> VAULT
+    VAULT --> CRYPTO
+    CRYPTO --> API
+    API --> DB
+    API --> FP
+    API --> AUDIT
+    API --> MAIL
+    DASH --> API
+    KEY -. déchiffrement futur .-> DB
+```
+
+### Règle de sécurité centrale
+
+Le texte d’un témoignage, les médias et les détails identifiants ne doivent jamais être nécessaires en clair côté Laravel. Le backend orchestre :
+
+- sessions anonymes ;
+- enveloppes chiffrées ;
+- seuils et dossiers ;
+- audit ;
+- statuts opérationnels ;
+- récupération du code de camouflage.
+
+Il ne devient pas un lecteur omniscient.
+
+## Fonctionnalités du prototype
+
+### Mobile Flutter
+
+- splash screen animé avec le logo Écho ;
+- application visible sous le nom **Agenda scolaire** ;
+- icône de lanceur neutre, différente du logo interne ;
+- agenda vide au départ puis réellement utilisable ;
+- ajout, validation et suppression d’éléments ;
+- code PIN configuré au premier usage ;
+- ouverture sécurisée en saisissant uniquement le PIN comme titre d’un nouvel élément ;
+- sortie rapide vers l’agenda ;
+- trois niveaux : Parler, Documenter, Signaler ;
+- capture/import audio, vidéo et image ;
+- calcul d’empreintes SHA-256 des pièces jointes ;
+- changement de PIN ;
+- adresse e-mail facultative de récupération ;
+- réinitialisation du PIN par code à 6 chiffres ;
+- file hors ligne et synchronisation explicite ;
+- chiffrement hybride avant envoi ;
+- HTTP public interdit hors configuration de développement local.
+
+### Backend Laravel
+
+- API versionnée `/api/v1` ;
+- codes d’inscription anonymes hachés ;
+- sessions anonymes opaques ;
+- clés publiques des référents ;
+- dépôt idempotent de signalements chiffrés ;
+- seuil par voix indépendantes ;
+- dossiers isolés par établissement ;
+- jetons référents hachés, expirables et révocables ;
+- journal d’audit chaîné ;
+- dashboard référent Blade/Tailwind ;
+- enregistrement et vérification du PIN de camouflage par HMAC ;
+- adresse e-mail de récupération chiffrée au repos ;
+- envoi de code de réinitialisation expirant après 10 minutes.
+
+## Flux de récupération du PIN
+
+```mermaid
+sequenceDiagram
+    participant U as Élève
+    participant M as Mobile
+    participant L as Laravel
+    participant E as Adresse e-mail
+
+    U->>M: Enregistre une adresse depuis l'espace sécurisé
+    M->>L: Adresse transmise pour stockage chiffré
+    U->>M: Code oublié → demande de réinitialisation
+    M->>L: Demande avec identifiant pseudonyme d'installation
+    L->>E: Code à 6 chiffres, valide 10 minutes
+    U->>M: Code reçu + nouveau PIN
+    M->>L: Vérification HMAC du code
+    L-->>M: PIN remplacé si le code est valide
+```
+
+### Compromis de confidentialité
+
+L’adresse e-mail de récupération est **facultative** et doit être présentée comme un compromis : elle facilite la récupération, mais crée une donnée potentiellement rattachable à une personne. Dans ce prototype, elle est chiffrée au repos, mais le serveur peut techniquement la déchiffrer pour envoyer le message. Un déploiement réel devra évaluer des alternatives : service de messagerie séparé, récupération physiquement assistée par un référent, ou code de secours hors ligne.
+
+## Structure du dépôt
+
+```text
+Echo/
+├── mobile/                 # Application Flutter native
+│   ├── assets/logo/        # Logo Écho
+│   └── lib/
+│       ├── core/           # API, chiffrement, modèles, médias
+│       └── features/       # agenda, espace sécurisé, signalement, réglages
+├── backend/                # API Laravel + dashboard référent
+├── docs/
+│   ├── screenshots/        # captures utilisées dans ce README
+│   ├── technical-dossier.md
+│   ├── threat-model.md
+│   ├── api-contract.md
+│   └── demo-scenario.md
+└── scripts/
+```
+
+## Démarrage rapide
+
+### 1. Backend
 
 ```sh
 cd backend
+composer install
+php artisan migrate:fresh --seed
 php artisan serve --host=127.0.0.1 --port=8000
-adb reverse tcp:8000 tcp:8000
 ```
 
-puis indiquez l'URL locale et l'identifiant de l'établissement au moment du lancement Flutter :
+Créer un code d’inscription anonyme :
 
 ```sh
+php artisan echo:create-enrollment-code LYC-PILOTE --uses=5
+```
+
+Créer un jeton référent :
+
+```sh
+php artisan echo:create-referent-token LYC-PILOTE
+```
+
+Le dashboard référent est ensuite disponible sur :
+
+```text
+http://127.0.0.1:8000/referent/login
+```
+
+### 2. Mobile sur téléphone physique
+
+```sh
+adb reverse tcp:8000 tcp:8000
+
 cd mobile
 fvm flutter run \
   --dart-define=ECHO_API_BASE_URL=http://127.0.0.1:8000/api/v1 \
   --dart-define=ECHO_SCHOOL_ID=<school-id>
 ```
 
-Pour un émulateur Android, utilisez la valeur par défaut `http://10.0.2.2:8000/api/v1` et fournissez seulement `ECHO_SCHOOL_ID`. Remplacez `<school-id>` par l'identifiant affiché par la commande `echo:create-enrollment-code`. Le HTTP local n'est autorisé qu'en version debug vers `10.0.2.2`, `127.0.0.1` ou `localhost` ; en production, cette URL doit utiliser HTTPS.
+`<school-id>` est affiché par `echo:create-enrollment-code`.
 
-Lors du premier passage en ligne, l'application demande le code d'inscription anonyme distribué hors ligne, l'échange contre une session opaque, récupère les clés publiques actives, puis chiffre chaque signalement en AES-256-GCM avec une clé de contenu enveloppée par X25519/HKDF avant l'envoi. Les expressions « Parler » et les documents non signalés restent locaux. Les boutons Audio, Vidéo et Image permettent maintenant d'enregistrer ou d'importer des fichiers ; ils sont copiés dans l'espace privé de l'application et leurs empreintes SHA-256/métadonnées sont incluses dans l'enveloppe chiffrée. Le transfert chiffré des blobs binaires eux-mêmes reste à implémenter.
-
-## Démarrage backend
+### 3. Mobile sur émulateur Android
 
 ```sh
-cd backend
-composer install
-php artisan migrate:fresh --seed
-php artisan serve
+cd mobile
+fvm flutter run \
+  --dart-define=ECHO_SCHOOL_ID=<school-id>
 ```
 
-Routes principales du prototype :
+L’émulateur utilise par défaut :
 
 ```text
-GET  /api/v1/health
-GET  /api/v1/schools/{school}/encryption-keys
-POST /api/v1/enrollment/exchange
-POST /api/v1/cover-access/register
-POST /api/v1/cover-access/verify
-POST /api/v1/reports
-POST /api/v1/reports/{report}/evidence
-GET  /api/v1/referent/cases
-GET  /api/v1/referent/cases/{caseFile}
+http://10.0.2.2:8000/api/v1
 ```
 
-Les routes référent exigent `Authorization: Bearer <jeton>`. Seule l'empreinte SHA-256 du jeton est conservée, et chaque jeton est rattaché à un référent et à son établissement.
+## Vérification
 
-Pour créer un jeton local après migration :
+Mobile :
 
 ```sh
-php artisan echo:create-referent-token <referent-id|code-établissement>
+cd mobile
+fvm flutter analyze
+fvm flutter test
+fvm flutter build apk --debug
 ```
 
-Vous pouvez aussi définir `ECHO_REFERENT_DEMO_TOKEN` avec au moins 32 caractères avant `migrate:fresh --seed` pour générer un jeton de démonstration local.
-
-Pour créer un code anonyme destiné à être distribué physiquement :
-
-```sh
-php artisan echo:create-enrollment-code LYC-PILOTE
-```
-
-Le mobile ou la démonstration échange ensuite ce code contre une session anonyme via `POST /api/v1/enrollment/exchange`. `ECHO_ENROLLMENT_DEMO_CODE` peut également créer un code local au seeding.
-
-
-## Tableau de bord référent
-
-Le backend inclut une interface web de vigilance pour les référents :
-
-```text
-GET  /referent/login
-GET  /dashboard
-GET  /dashboard/cases/{caseFile}
-POST /dashboard/cases/{caseFile}/status
-```
-
-L'accès se fait en collant le jeton opaque généré par `echo:create-referent-token`. Le serveur ne conserve que son empreinte SHA-256, rattache la session à l'établissement du référent, révoque immédiatement les sessions dont le jeton devient invalide et audite chaque consultation de dossier.
-
-Le tableau affiche :
-
-- les dossiers actifs, nouveaux et urgents ;
-- le nombre de voix indépendantes et de signalements chiffrés ;
-- l'état du coffre à témoignages ;
-- la chronologie des statuts ;
-- les empreintes techniques tronquées ;
-- l'intégrité de la chaîne globale d'audit.
-
-Il ne déchiffre volontairement aucun témoignage : la lecture du contenu exigera un outil séparé utilisant la clé privée du référent. Les fontes Lato et EB Garamond sont auto-hébergées dans `backend/resources/fonts/` afin d'éviter une fuite de navigation vers un service externe.
-
-Pour compiler les assets :
-
-```sh
-cd backend
-npm install
-npm run build
-```
-
-Pendant le développement, lancez ensuite `php artisan serve` puis ouvrez `http://127.0.0.1:8000/referent/login`.
-
-## Vérification backend
+Backend :
 
 ```sh
 cd backend
 php artisan test --compact
 vendor/bin/pint --dirty --format agent
+npm run build
 ```
+
+## API principale
+
+```text
+GET  /api/v1/health
+GET  /api/v1/schools/{school}/encryption-keys
+POST /api/v1/enrollment/exchange
+
+POST /api/v1/cover-access/register
+POST /api/v1/cover-access/verify
+POST /api/v1/cover-access/recovery-email
+POST /api/v1/cover-access/recovery/request
+POST /api/v1/cover-access/recovery/consume
+
+POST /api/v1/reports
+POST /api/v1/reports/{report}/evidence
+
+GET  /api/v1/referent/cases
+GET  /api/v1/referent/cases/{caseFile}
+POST /api/v1/referent/cases/{caseFile}/status
+```
+
+Le contrat détaillé est dans [docs/api-contract.md](docs/api-contract.md).
+
+## Ce qui reste à faire avant un pilote réel
+
+Priorité haute :
+
+1. audit cryptographique indépendant de l’enveloppe hybride ;
+2. outil local de déchiffrement référent avec clé privée X25519 ;
+3. chiffrement et transfert réel des blobs médias, pas seulement de leurs métadonnées ;
+4. stockage local chiffré des brouillons et pièces jointes ;
+5. mécanisme de recoupement plus résistant aux attaques par dictionnaire ;
+6. procédure opérationnelle avec professionnels de protection de l’enfance ;
+7. analyse juridique camerounaise complète ;
+8. gestion des abus, collusions et faux signalements ;
+9. suppression contrôlée des métadonnées serveur ;
+10. test terrain avec réseau faible et appareils Android anciens.
+
+## Documents complémentaires
+
+- [Dossier technique complet](docs/technical-dossier.md)
+- [Modèle de menace](docs/threat-model.md)
+- [Contrat API](docs/api-contract.md)
+- [Scénario de démonstration](docs/demo-scenario.md)
+
+## Positionnement honnête
+
+Écho ne promet pas l’invisibilité absolue. Le camouflage réduit le risque d’une inspection superficielle, le chiffrement réduit l’exposition du contenu, et le coffre collectif réduit la solitude de la victime. Aucun de ces mécanismes ne supprime le risque humain, juridique ou technique. C’est précisément pour cela que les limites sont documentées dans le dépôt.

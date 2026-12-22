@@ -246,7 +246,7 @@ Fonctions proposées :
 
 - nom et icône neutres ;
 - écran leurre de type agenda ou révisions ;
-- code discret ;
+- code discret saisi dans un formulaire d’agenda crédible ;
 - sortie rapide en un geste ;
 - verrouillage automatique ;
 - notifications au contenu neutre ;
@@ -259,6 +259,8 @@ Règles de conception :
 - ne pas exposer le mode réel dans les captures ou l'écran multitâche ;
 - ne pas envoyer de notification contenant les termes « harcèlement », « agresseur » ou « signalement » ;
 - ne pas conserver de texte en clair dans les logs locaux.
+
+Le prototype actuel vérifie ce code côté backend avec un identifiant pseudonyme d’installation et ne conserve qu’un HMAC. Cette métadonnée d’usage doit être traitée comme sensible ; une version de production devra réévaluer une vérification purement locale ou un service séparé.
 
 ## 11. Mode hors réseau
 

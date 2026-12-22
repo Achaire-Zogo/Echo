@@ -27,6 +27,18 @@ Route::prefix('v1')->group(function (): void {
         ->middleware('throttle:12,1')
         ->name('api.v1.cover-access.verify');
 
+    Route::post('cover-access/recovery-email', [CoverAccessController::class, 'updateRecoveryEmail'])
+        ->middleware('throttle:8,1')
+        ->name('api.v1.cover-access.recovery-email');
+
+    Route::post('cover-access/recovery/request', [CoverAccessController::class, 'requestResetCode'])
+        ->middleware('throttle:4,1')
+        ->name('api.v1.cover-access.recovery.request');
+
+    Route::post('cover-access/recovery/consume', [CoverAccessController::class, 'consumeResetCode'])
+        ->middleware('throttle:8,1')
+        ->name('api.v1.cover-access.recovery.consume');
+
     Route::post('reports', [EncryptedReportController::class, 'store'])
         ->middleware(['throttle:20,1', 'anonymous.access'])
         ->name('api.v1.reports.store');

@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Mail\CoverAccessResetCodeMail;
 use App\Models\CoverAccessCredential;
 use App\Models\School;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class CoverAccessTest extends TestCase
@@ -46,6 +49,86 @@ class CoverAccessTest extends TestCase
         $this->postJson('/api/v1/cover-access/verify', [...$payload, 'access_code' => '0000'])
             ->assertOk()
             ->assertJsonPath('data.verified', false);
+    }
+
+    public function test_recovery_email_is_stored_encrypted_and_reset_code_can_change_the_access_code(): void
+    {
+        Mail::fake();
+        $school = School::factory()->create();
+        $payload = [
+            'school_id' => $school->id,
+            'installation_id' => '11111111-1111-4111-8111-111111111111',
+            'access_code' => '5317',
+        ];
+        $this->postJson('/api/v1/cover-access/register', $payload)->assertCreated();
+
+        $this->postJson('/api/v1/cover-access/recovery-email', [
+            'school_id' => $school->id,
+            'installation_id' => $payload['installation_id'],
+            'recovery_email' => 'eleve@example.test',
+        ])->assertOk()->assertJsonPath('data.recovery_email_configured', true);
+
+        $rawEmail = DB::table('cover_access_credentials')->value('recovery_email');
+        $this->assertIsString($rawEmail);
+        $this->assertStringNotContainsString('eleve@example.test', $rawEmail);
+        $this->assertSame('eleve@example.test', CoverAccessCredential::query()->sole()->recovery_email);
+
+        $this->postJson('/api/v1/cover-access/recovery/request', [
+            'school_id' => $school->id,
+            'installation_id' => $payload['installation_id'],
+        ])->assertAccepted()->assertJsonPath('data.accepted', true);
+
+        $resetCode = null;
+        Mail::assertSent(CoverAccessResetCodeMail::class, function (CoverAccessResetCodeMail $mail) use (&$resetCode): bool {
+            $resetCode = $mail->resetCode;
+
+            return $mail->hasTo('eleve@example.test');
+        });
+        $this->assertNotNull($resetCode);
+
+        $this->postJson('/api/v1/cover-access/recovery/consume', [
+            'school_id' => $school->id,
+            'installation_id' => $payload['installation_id'],
+            'reset_code' => $resetCode,
+            'access_code' => '9426',
+        ])->assertOk()->assertJsonPath('data.reset', true);
+
+        $this->postJson('/api/v1/cover-access/verify', [...$payload, 'access_code' => '9426'])
+            ->assertOk()
+            ->assertJsonPath('data.verified', true);
+        $this->postJson('/api/v1/cover-access/verify', $payload)
+            ->assertOk()
+            ->assertJsonPath('data.verified', false);
+    }
+
+    public function test_wrong_reset_code_is_refused_and_counted(): void
+    {
+        Mail::fake();
+        $school = School::factory()->create();
+        $installationId = '11111111-1111-4111-8111-111111111111';
+        $this->postJson('/api/v1/cover-access/register', [
+            'school_id' => $school->id,
+            'installation_id' => $installationId,
+            'access_code' => '5317',
+        ])->assertCreated();
+        $this->postJson('/api/v1/cover-access/recovery-email', [
+            'school_id' => $school->id,
+            'installation_id' => $installationId,
+            'recovery_email' => 'eleve@example.test',
+        ])->assertOk();
+        $this->postJson('/api/v1/cover-access/recovery/request', [
+            'school_id' => $school->id,
+            'installation_id' => $installationId,
+        ])->assertAccepted();
+
+        $this->postJson('/api/v1/cover-access/recovery/consume', [
+            'school_id' => $school->id,
+            'installation_id' => $installationId,
+            'reset_code' => '000000',
+            'access_code' => '9426',
+        ])->assertGone();
+
+        $this->assertSame(1, CoverAccessCredential::query()->sole()->reset_attempts);
     }
 
     public function test_validates_the_cover_access_payload(): void

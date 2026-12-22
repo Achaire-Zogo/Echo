@@ -27,5 +27,6 @@ php artisan migrate:fresh --seed
 - L'interface sensible doit rester en Flutter natif, pas en WebView.
 - Le backend Laravel est un serveur aveugle : ne pas ajouter de traitement qui exige du texte ou des médias en clair.
 - Le mobile utilise une enveloppe hybride AES-256-GCM + X25519/HKDF non auditée ; ne pas la présenter comme une protection de production tant qu'elle n'a pas reçu d'audit cryptographique indépendant.
+- La vérification backend du code de camouflage crée une métadonnée pseudonyme sensible ; ne pas la relier aux signalements ni aux sessions anonymes.
 - Les routes référent doivent conserver l'isolation par établissement.
 - Le seuil collectif doit compter des voix indépendantes, pas seulement des lignes de signalement.

@@ -7,7 +7,7 @@ Amina, 15 ans, est victime de menaces répétées. Son téléphone est parfois i
 ## Séquence
 
 1. Le jury voit une application présentée comme un agenda scolaire.
-2. Un geste discret ouvre l'espace sécurisé.
+2. Amina ouvre le formulaire `+` de l’agenda et saisit uniquement son code comme titre ; après vérification, l’espace sécurisé apparaît.
 3. Amina choisit **Documenter**, pas encore **Signaler**.
 4. Elle écrit un récit et ajoute un enregistrement.
 5. Le réseau est coupé : le dossier reste dans la file locale chiffrée.

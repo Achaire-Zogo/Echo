@@ -21,11 +21,11 @@ void main() {
   testWidgets('the application opens on the plausible school agenda cover', (
     tester,
   ) async {
-    await tester.pumpWidget(const EchoApp());
+    await tester.pumpWidget(const EchoApp(showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Agenda scolaire'), findsOneWidget);
-    expect(find.text('Mathématiques'), findsOneWidget);
+    expect(find.text('Votre agenda est vide'), findsOneWidget);
     expect(find.byTooltip('Ajouter'), findsOneWidget);
   });
 
@@ -34,7 +34,9 @@ void main() {
     (tester) async {
       final coverController = await createCoverController();
       addTearDown(coverController.dispose);
-      await tester.pumpWidget(EchoApp(coverAccessController: coverController));
+      await tester.pumpWidget(
+        EchoApp(showSplash: false, coverAccessController: coverController),
+      );
       await tester.pumpAndSettle();
 
       await revealSecureSpaceThroughCoverCode(tester);
@@ -44,7 +46,7 @@ void main() {
       await tester.tap(find.byTooltip('Sortie rapide'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Mathématiques'), findsOneWidget);
+      expect(find.text('Votre agenda est vide'), findsOneWidget);
       expect(find.text('Votre voix peut rester protégée.'), findsNothing);
     },
   );
@@ -54,7 +56,9 @@ void main() {
   ) async {
     final coverController = await createCoverController();
     addTearDown(coverController.dispose);
-    await tester.pumpWidget(EchoApp(coverAccessController: coverController));
+    await tester.pumpWidget(
+      EchoApp(showSplash: false, coverAccessController: coverController),
+    );
     await tester.pumpAndSettle();
 
     await configureCoverCode(tester);
@@ -86,6 +90,7 @@ void main() {
       addTearDown(coverController.dispose);
       await tester.pumpWidget(
         EchoApp(
+          showSplash: false,
           vaultController: controller,
           coverAccessController: coverController,
         ),
@@ -106,7 +111,9 @@ void main() {
   ) async {
     final coverController = await createCoverController();
     addTearDown(coverController.dispose);
-    await tester.pumpWidget(EchoApp(coverAccessController: coverController));
+    await tester.pumpWidget(
+      EchoApp(showSplash: false, coverAccessController: coverController),
+    );
     await tester.pumpAndSettle();
     await revealSecureSpaceThroughCoverCode(tester);
 
