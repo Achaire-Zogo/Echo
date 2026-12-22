@@ -75,6 +75,44 @@ Réponse implémentée :
 
 Le serveur conserve seulement l'empreinte SHA-256 du code initial et du jeton de session. Les codes ont une expiration, une révocation et un nombre maximal d'utilisations. Le même refus `410` est utilisé pour un code invalide, expiré ou épuisé afin de limiter l'énumération. Les routes de dépôt exigent ensuite `Authorization: Bearer <anonymous_token>`.
 
+## POST /api/v1/cover-access/register
+
+Enregistre le code court choisi par l'élève pour le camouflage agenda. Le serveur ne conserve qu'un HMAC-SHA256 du code normalisé, combiné à l'identifiant pseudonyme d'installation et à l'établissement.
+
+```json
+{
+  "school_id": "uuid",
+  "installation_id": "uuid",
+  "access_code": "4 à 12 caractères alphanumériques"
+}
+```
+
+Réponse implémentée : `201` avec `{ "data": { "registered": true } }`.
+
+## POST /api/v1/cover-access/verify
+
+Vérifie le même triplet sans révéler si l'installation existe :
+
+```json
+{
+  "school_id": "uuid",
+  "installation_id": "uuid",
+  "access_code": "5317"
+}
+```
+
+Réponse implémentée :
+
+```json
+{
+  "data": {
+    "verified": true
+  }
+}
+```
+
+Ces routes sont limitées en débit. Elles créent tout de même une métadonnée pseudonyme d'usage : un déploiement réel doit évaluer si cette vérification doit rester locale ou être confiée à un service séparé.
+
 ## POST /api/v1/reports
 
 ```json
@@ -118,7 +156,7 @@ Réponses :
 }
 ```
 
-Le contenu canonique chiffré contient le récit, l'alias de la cible, le destinataire choisi, le mode, l'urgence et la date client. Une clé de contenu AES-256 aléatoire est générée par signalement.
+Le contenu canonique chiffré contient le récit, l'alias de la cible, le destinataire choisi, le mode, l'urgence, la date client et les métadonnées/empreintes des pièces jointes déclarées. Une clé de contenu AES-256 aléatoire est générée par signalement.
 
 Chaque `wrapped_key` est la représentation base64 d'un document JSON :
 

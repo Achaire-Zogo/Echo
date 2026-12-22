@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../models/echo_report.dart';
+import '../models/report_attachment.dart';
 
 class PrototypeEnvelopeCipher {
   static const prototypeScheme = 'prototype-base64-opaque-envelope';
@@ -15,6 +16,7 @@ class PrototypeEnvelopeCipher {
     required EngagementMode mode,
     required ReportUrgency urgency,
     required DateTime createdAt,
+    List<ReportAttachment> attachments = const [],
   }) {
     final canonicalPayload = jsonEncode({
       'narrative': narrative,
@@ -23,6 +25,9 @@ class PrototypeEnvelopeCipher {
       'mode': mode.name,
       'urgency': urgency.name,
       'created_at': createdAt.toUtc().toIso8601String(),
+      'attachments': attachments
+          .map((attachment) => attachment.metadataJson())
+          .toList(growable: false),
     });
 
     return SealedEnvelope(

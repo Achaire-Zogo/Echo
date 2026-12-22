@@ -33,7 +33,7 @@ fvm flutter analyze
 fvm flutter test
 ```
 
-L'application s'ouvre sur un écran d'agenda scolaire. Un appui long sur le titre « Agenda scolaire » ouvre l'espace sécurisé, sans bouton visible qui trahirait le camouflage.
+L'application s'ouvre toujours sur un écran d'agenda scolaire. Le bouton `+` sert à créer de vrais éléments d'agenda persistés localement. Au premier usage, l'élève configure un code court ; ensuite, saisir uniquement ce code comme titre d'un élément puis valider déclenche la vérification côté backend et ouvre l'espace sécurisé. Un titre différent est enregistré comme un élément d'agenda ordinaire, ce qui préserve le camouflage.
 
 ### URL du backend
 
@@ -58,7 +58,7 @@ fvm flutter run \
 
 Pour un émulateur Android, utilisez la valeur par défaut `http://10.0.2.2:8000/api/v1` et fournissez seulement `ECHO_SCHOOL_ID`. Remplacez `<school-id>` par l'identifiant affiché par la commande `echo:create-enrollment-code`. Le HTTP local n'est autorisé qu'en version debug vers `10.0.2.2`, `127.0.0.1` ou `localhost` ; en production, cette URL doit utiliser HTTPS.
 
-Lors du premier passage en ligne, l'application demande le code d'inscription anonyme distribué hors ligne, l'échange contre une session opaque, récupère les clés publiques actives, puis chiffre chaque signalement en AES-256-GCM avec une clé de contenu enveloppée par X25519/HKDF avant l'envoi. Les expressions « Parler » et les documents non signalés restent locaux.
+Lors du premier passage en ligne, l'application demande le code d'inscription anonyme distribué hors ligne, l'échange contre une session opaque, récupère les clés publiques actives, puis chiffre chaque signalement en AES-256-GCM avec une clé de contenu enveloppée par X25519/HKDF avant l'envoi. Les expressions « Parler » et les documents non signalés restent locaux. Les boutons Audio, Vidéo et Image permettent maintenant d'enregistrer ou d'importer des fichiers ; ils sont copiés dans l'espace privé de l'application et leurs empreintes SHA-256/métadonnées sont incluses dans l'enveloppe chiffrée. Le transfert chiffré des blobs binaires eux-mêmes reste à implémenter.
 
 ## Démarrage backend
 
@@ -75,6 +75,8 @@ Routes principales du prototype :
 GET  /api/v1/health
 GET  /api/v1/schools/{school}/encryption-keys
 POST /api/v1/enrollment/exchange
+POST /api/v1/cover-access/register
+POST /api/v1/cover-access/verify
 POST /api/v1/reports
 POST /api/v1/reports/{report}/evidence
 GET  /api/v1/referent/cases

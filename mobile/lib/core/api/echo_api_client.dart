@@ -204,6 +204,42 @@ class EchoApiClient {
         .toList(growable: false);
   }
 
+  Future<void> registerCoverAccess({
+    required String schoolId,
+    required String installationId,
+    required String accessCode,
+  }) async {
+    await _sendJson(
+      'POST',
+      'cover-access/register',
+      body: {
+        'school_id': schoolId,
+        'installation_id': installationId,
+        'access_code': accessCode,
+      },
+      expectedStatuses: {201},
+    );
+  }
+
+  Future<bool> verifyCoverAccess({
+    required String schoolId,
+    required String installationId,
+    required String accessCode,
+  }) async {
+    final json = await _sendJson(
+      'POST',
+      'cover-access/verify',
+      body: {
+        'school_id': schoolId,
+        'installation_id': installationId,
+        'access_code': accessCode,
+      },
+      expectedStatuses: {200},
+    );
+
+    return _dataObject(json)['verified'] == true;
+  }
+
   Future<EncryptedReportReceipt> submitEncryptedReport({
     required String anonymousToken,
     required String schoolId,

@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
 
 import '../models/echo_report.dart';
+import '../models/report_attachment.dart';
 
 class EncryptionRecipientPublicKey {
   const EncryptionRecipientPublicKey({
@@ -62,6 +63,7 @@ class HybridEnvelopeCipher {
     required ReportUrgency urgency,
     required DateTime createdAt,
     required List<EncryptionRecipientPublicKey> recipients,
+    List<ReportAttachment> attachments = const [],
   }) {
     if (recipients.isEmpty) {
       throw ArgumentError.value(
@@ -78,6 +80,7 @@ class HybridEnvelopeCipher {
       mode: mode,
       urgency: urgency,
       createdAt: createdAt,
+      attachments: attachments,
     );
 
     return _encryptCanonicalPayload(
@@ -188,6 +191,7 @@ class HybridEnvelopeCipher {
     required EngagementMode mode,
     required ReportUrgency urgency,
     required DateTime createdAt,
+    List<ReportAttachment> attachments = const [],
   }) {
     return jsonEncode({
       'narrative': narrative,
@@ -196,6 +200,9 @@ class HybridEnvelopeCipher {
       'mode': mode.name,
       'urgency': urgency.name,
       'created_at': createdAt.toUtc().toIso8601String(),
+      'attachments': attachments
+          .map((attachment) => attachment.metadataJson())
+          .toList(growable: false),
     });
   }
 

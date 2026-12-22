@@ -1,21 +1,10 @@
-enum EngagementMode {
-  speak,
-  document,
-  report,
-}
+import 'report_attachment.dart';
 
-enum ReportUrgency {
-  standard,
-  serious,
-  immediate,
-}
+enum EngagementMode { speak, document, report }
 
-enum ReportSyncStatus {
-  draft,
-  queued,
-  uploaded,
-  acknowledged,
-}
+enum ReportUrgency { standard, serious, immediate }
+
+enum ReportSyncStatus { draft, queued, uploaded, acknowledged }
 
 class EchoReport {
   const EchoReport({
@@ -29,6 +18,7 @@ class EchoReport {
     required this.contentCommitment,
     required this.correlationFingerprint,
     required this.sealedPayload,
+    this.attachments = const [],
     this.syncStatus = ReportSyncStatus.queued,
   });
 
@@ -42,6 +32,7 @@ class EchoReport {
   final String contentCommitment;
   final String correlationFingerprint;
   final String sealedPayload;
+  final List<ReportAttachment> attachments;
   final ReportSyncStatus syncStatus;
 
   bool get contributesToVault => mode == EngagementMode.report;
@@ -58,6 +49,7 @@ class EchoReport {
       contentCommitment: contentCommitment,
       correlationFingerprint: correlationFingerprint,
       sealedPayload: sealedPayload,
+      attachments: attachments,
       syncStatus: syncStatus ?? this.syncStatus,
     );
   }

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../api/echo_api_client.dart';
 import '../config/api_config.dart';
 import '../models/echo_report.dart';
+import '../models/report_attachment.dart';
 import '../security/hybrid_envelope_cipher.dart';
 import '../security/prototype_envelope_cipher.dart';
 import '../security/prototype_id_generator.dart';
@@ -72,6 +73,7 @@ class ReportVaultController extends ChangeNotifier {
     required String targetAlias,
     required String recipient,
     required String narrative,
+    List<ReportAttachment> attachments = const [],
   }) {
     final createdAt = DateTime.now().toUtc();
     final envelope = _cipher.sealReport(
@@ -81,6 +83,7 @@ class ReportVaultController extends ChangeNotifier {
       mode: mode,
       urgency: urgency,
       createdAt: createdAt,
+      attachments: attachments,
     );
 
     final report = EchoReport(
@@ -94,6 +97,7 @@ class ReportVaultController extends ChangeNotifier {
       contentCommitment: envelope.contentCommitment,
       correlationFingerprint: envelope.correlationFingerprint,
       sealedPayload: envelope.sealedPayload,
+      attachments: attachments,
       syncStatus: mode == EngagementMode.report
           ? ReportSyncStatus.queued
           : ReportSyncStatus.draft,
@@ -188,6 +192,7 @@ class ReportVaultController extends ChangeNotifier {
           mode: report.mode,
           urgency: report.urgency,
           createdAt: report.createdAt,
+          attachments: report.attachments,
           recipients: encryptionRecipients,
         );
 
