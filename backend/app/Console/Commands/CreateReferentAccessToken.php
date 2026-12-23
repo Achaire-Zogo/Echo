@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('echo:create-referent-token {referent : Identifiant du référent ou code d’établissement} {--name=Console de démonstration} {--expires-in-days=30}')]
+#[Signature('declic:create-referent-token {referent : Identifiant du référent ou code d’établissement} {--name=Console de démonstration} {--expires-in-days=30}')]
 #[Description('Crée un jeton opaque de démonstration pour un référent et ne conserve que son empreinte')]
 class CreateReferentAccessToken extends Command
 {

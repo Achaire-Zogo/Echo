@@ -61,7 +61,7 @@ class ReferentDashboardTest extends TestCase
 
         $response->assertRedirect(route('dashboard.login'))
             ->assertSessionHasErrors(['token' => 'Jeton référent invalide, expiré ou révoqué.']);
-        $this->assertFalse(session()->has('echo_dashboard_referent_id'));
+        $this->assertFalse(session()->has('declic_dashboard_referent_id'));
     }
 
     public function test_revoked_token_cannot_open_a_dashboard_session(): void
@@ -73,7 +73,7 @@ class ReferentDashboardTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('token');
-        $this->assertFalse(session()->has('echo_dashboard_referent_id'));
+        $this->assertFalse(session()->has('declic_dashboard_referent_id'));
     }
 
     public function test_case_detail_is_available_and_viewing_it_is_audited(): void
@@ -118,7 +118,7 @@ class ReferentDashboardTest extends TestCase
                 'correlation_fingerprint' => $caseFile->correlation_fingerprint,
                 'encrypted_payload' => base64_encode(json_encode([
                     'v' => 1,
-                    'scheme' => 'echo-hybrid-envelope-v1',
+                    'scheme' => 'declic-hybrid-envelope-v1',
                     'sentinel' => 'SECRET-NARRATIVE-MUST-NOT-RENDER',
                 ])),
                 'status' => ReportStatus::Released,
@@ -128,8 +128,8 @@ class ReferentDashboardTest extends TestCase
         $response = $this->get(route('dashboard.cases.show', $caseFile));
 
         $response->assertOk()
-            ->assertSee('echo-decrypt-form', false)
-            ->assertSee('echo-decryptor.js')
+            ->assertSee('declic-decrypt-form', false)
+            ->assertSee('declic-decryptor.js')
             ->assertDontSee('SECRET-NARRATIVE-MUST-NOT-RENDER');
     }
 
@@ -243,7 +243,7 @@ class ReferentDashboardTest extends TestCase
         $response = $this->post(route('dashboard.logout'));
 
         $response->assertRedirect(route('dashboard.login'));
-        $this->assertFalse(session()->has('echo_dashboard_referent_id'));
+        $this->assertFalse(session()->has('declic_dashboard_referent_id'));
     }
 
     private function login(): void
@@ -263,8 +263,8 @@ class ReferentDashboardTest extends TestCase
 
     private function assertAuthenticatedSessionFor(ReferentAccessToken $accessToken): void
     {
-        $this->assertSame($accessToken->referent_id, session('echo_dashboard_referent_id'));
-        $this->assertSame(hash('sha256', self::REFERENT_TOKEN), session('echo_dashboard_token_hash'));
-        $this->assertNotSame(self::REFERENT_TOKEN, session('echo_dashboard_token_hash'));
+        $this->assertSame($accessToken->referent_id, session('declic_dashboard_referent_id'));
+        $this->assertSame(hash('sha256', self::REFERENT_TOKEN), session('declic_dashboard_token_hash'));
+        $this->assertNotSame(self::REFERENT_TOKEN, session('declic_dashboard_token_hash'));
     }
 }

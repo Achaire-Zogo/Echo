@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "org.echo.echo_mobile"
+    namespace = "org.declic.declic_mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "org.echo.echo_mobile"
+        applicationId = "org.declic.declic_mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

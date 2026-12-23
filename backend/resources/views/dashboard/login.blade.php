@@ -3,22 +3,22 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accès conseiller d’orientation · Écho</title>
+    <title>Accès conseiller d’orientation · Déclic</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="echo-atmosphere min-h-screen font-sans text-ink antialiased">
+<body class="declic-atmosphere min-h-screen font-sans text-ink antialiased">
     <main class="grid min-h-screen lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]">
         <section class="flex items-center bg-abyss px-6 py-10 text-foam sm:px-10 lg:px-14">
             <div class="rise-in mx-auto w-full max-w-md">
                 <div class="flex items-center gap-4">
-                    <span class="echo-mark" aria-hidden="true"></span>
+                    <span class="declic-mark" aria-hidden="true"></span>
                     <div>
-                        <p class="font-display text-5xl font-semibold tracking-tight">Écho</p>
+                        <p class="font-display text-5xl font-semibold tracking-tight">Déclic</p>
                         <p class="mt-1 text-sm text-foam/65">accès réservé aux conseillers d’orientation</p>
                     </div>
                 </div>
 
-                <div class="echo-line my-10"></div>
+                <div class="declic-line my-10"></div>
 
                 <h1 class="font-display text-3xl font-semibold leading-tight tracking-tight">
                     Voir l’état des dossiers sans exposer les élèves.

@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:echo_mobile/app.dart';
-import 'package:echo_mobile/core/api/echo_api_client.dart';
-import 'package:echo_mobile/core/models/echo_report.dart';
-import 'package:echo_mobile/core/services/report_vault_controller.dart';
-import 'package:echo_mobile/features/cover/cover_access_controller.dart';
+import 'package:declic_mobile/app.dart';
+import 'package:declic_mobile/core/api/declic_api_client.dart';
+import 'package:declic_mobile/core/models/declic_report.dart';
+import 'package:declic_mobile/core/services/report_vault_controller.dart';
+import 'package:declic_mobile/features/cover/cover_access_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -21,7 +21,7 @@ void main() {
   testWidgets('the application opens on the plausible school agenda cover', (
     tester,
   ) async {
-    await tester.pumpWidget(const EchoApp(showSplash: false));
+    await tester.pumpWidget(const DeclicApp(showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Agenda scolaire'), findsOneWidget);
@@ -30,7 +30,7 @@ void main() {
   });
 
   testWidgets('the animated splash yields to the agenda cover', (tester) async {
-    await tester.pumpWidget(const EchoApp());
+    await tester.pumpWidget(const DeclicApp());
 
     expect(find.text('Agenda scolaire'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
       final coverController = await createCoverController();
       addTearDown(coverController.dispose);
       await tester.pumpWidget(
-        EchoApp(showSplash: false, coverAccessController: coverController),
+        DeclicApp(showSplash: false, coverAccessController: coverController),
       );
       await tester.pumpAndSettle();
 
@@ -71,7 +71,7 @@ void main() {
     final coverController = await createCoverController();
     addTearDown(coverController.dispose);
     await tester.pumpWidget(
-      EchoApp(showSplash: false, coverAccessController: coverController),
+      DeclicApp(showSplash: false, coverAccessController: coverController),
     );
     await tester.pumpAndSettle();
 
@@ -99,7 +99,7 @@ void main() {
     final coverController = await createCoverController();
     addTearDown(coverController.dispose);
     await tester.pumpWidget(
-      EchoApp(showSplash: false, coverAccessController: coverController),
+      DeclicApp(showSplash: false, coverAccessController: coverController),
     );
     await tester.pumpAndSettle();
     await revealSecureSpaceThroughCoverCode(tester);
@@ -146,7 +146,7 @@ void main() {
       final coverController = await createCoverController();
       addTearDown(coverController.dispose);
       await tester.pumpWidget(
-        EchoApp(
+        DeclicApp(
           showSplash: false,
           vaultController: controller,
           coverAccessController: coverController,
@@ -159,7 +159,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Code d’inscription anonyme'), findsOneWidget);
-      expect(find.text('ECHO-XXXX-…'), findsOneWidget);
+      expect(find.text('DECLIC-XXXX-…'), findsOneWidget);
     },
   );
 
@@ -169,7 +169,7 @@ void main() {
     final coverController = await createCoverController();
     addTearDown(coverController.dispose);
     await tester.pumpWidget(
-      EchoApp(showSplash: false, coverAccessController: coverController),
+      DeclicApp(showSplash: false, coverAccessController: coverController),
     );
     await tester.pumpAndSettle();
     await revealSecureSpaceThroughCoverCode(tester);
@@ -219,7 +219,7 @@ Future<CoverAccessController> createCoverController() async {
   });
   final controller = CoverAccessController(
     schoolId: schoolId,
-    apiClient: EchoApiClient(
+    apiClient: DeclicApiClient(
       httpClient: client,
       baseUrl: 'https://api.example.test/api/v1',
     ),

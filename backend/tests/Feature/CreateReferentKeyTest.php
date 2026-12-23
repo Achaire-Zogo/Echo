@@ -14,7 +14,7 @@ class CreateReferentKeyTest extends TestCase
     {
         $referent = Referent::factory()->create();
 
-        $this->artisan('echo:create-referent-key', ['referent' => $referent->id])
+        $this->artisan('declic:create-referent-key', ['referent' => $referent->id])
             ->assertSuccessful();
 
         $key = $referent->keys()->sole();
@@ -27,8 +27,8 @@ class CreateReferentKeyTest extends TestCase
     {
         $referent = Referent::factory()->create();
 
-        $this->artisan('echo:create-referent-key', ['referent' => $referent->id])->assertSuccessful();
-        $this->artisan('echo:create-referent-key', ['referent' => $referent->id, '--revoke-others' => true])->assertSuccessful();
+        $this->artisan('declic:create-referent-key', ['referent' => $referent->id])->assertSuccessful();
+        $this->artisan('declic:create-referent-key', ['referent' => $referent->id, '--revoke-others' => true])->assertSuccessful();
 
         $this->assertSame(2, $referent->keys()->count());
         $this->assertSame(1, $referent->keys()->whereNull('revoked_at')->count());
@@ -39,7 +39,7 @@ class CreateReferentKeyTest extends TestCase
     {
         $referent = Referent::factory()->create();
 
-        $this->artisan('echo:create-referent-key', ['referent' => $referent->id])->assertSuccessful();
+        $this->artisan('declic:create-referent-key', ['referent' => $referent->id])->assertSuccessful();
 
         $key = $referent->keys()->sole();
         $publicKey = base64_decode($key->public_key);

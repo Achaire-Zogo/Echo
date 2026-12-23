@@ -16,8 +16,8 @@ class DashboardCaseController
 
     public function show(Request $request, CaseFile $caseFile): View
     {
-        $school = $request->attributes->get('echoSchool');
-        $referent = $request->attributes->get('echoReferent');
+        $school = $request->attributes->get('declicSchool');
+        $referent = $request->attributes->get('declicReferent');
         abort_unless($school instanceof School && $caseFile->school_id === $school->id, 404);
 
         $this->auditTrailService->record(

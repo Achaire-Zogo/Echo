@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('echo:create-referent-key {referent : Identifiant du référent ou code d’établissement} {--revoke-others : Révoque les autres clés du référent}')]
+#[Signature('declic:create-referent-key {referent : Identifiant du référent ou code d’établissement} {--revoke-others : Révoque les autres clés du référent}')]
 #[Description('Génère une vraie paire de clés X25519 pour un référent : la clé publique est enregistrée, la clé privée affichée une seule fois')]
 class CreateReferentKey extends Command
 {

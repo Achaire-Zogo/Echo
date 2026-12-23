@@ -10,17 +10,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }} · Écho</title>
+    <title>{{ $title }} · Déclic</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="echo-atmosphere min-h-screen font-sans text-ink antialiased">
+<body class="declic-atmosphere min-h-screen font-sans text-ink antialiased">
     <div class="min-h-screen lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
         <aside class="hidden border-r border-white/10 bg-abyss text-foam lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between">
             <div>
                 <a href="{{ route('dashboard.index') }}" class="flex items-center gap-4 border-b border-white/10 px-6 py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foam">
-                    <span class="echo-mark" aria-hidden="true"></span>
+                    <span class="declic-mark" aria-hidden="true"></span>
                     <span>
-                        <span class="block font-display text-3xl font-semibold leading-none tracking-tight">Écho</span>
+                        <span class="block font-display text-3xl font-semibold leading-none tracking-tight">Déclic</span>
                         <span class="mt-1 block text-sm text-foam/65">vigilance scolaire</span>
                     </span>
                 </a>
@@ -55,7 +55,7 @@
                 <div class="flex items-center justify-between gap-4 px-5 py-4">
                     <a href="{{ route('dashboard.index') }}" class="flex items-center gap-3">
                         <span class="grid h-9 w-9 place-items-center rounded-full border border-abyss/30 font-display text-xl font-semibold text-abyss">É</span>
-                        <span class="font-display text-xl font-semibold text-abyss">Écho</span>
+                        <span class="font-display text-xl font-semibold text-abyss">Déclic</span>
                     </a>
                     <form method="POST" action="{{ route('dashboard.logout') }}">
                         @csrf

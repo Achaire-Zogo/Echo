@@ -1,5 +1,5 @@
-import 'package:echo_mobile/core/models/echo_report.dart';
-import 'package:echo_mobile/core/security/prototype_envelope_cipher.dart';
+import 'package:declic_mobile/core/models/declic_report.dart';
+import 'package:declic_mobile/core/security/prototype_envelope_cipher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

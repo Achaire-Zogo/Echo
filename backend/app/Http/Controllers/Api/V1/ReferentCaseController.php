@@ -17,7 +17,7 @@ class ReferentCaseController
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $school = $request->attributes->get('echoSchool');
+        $school = $request->attributes->get('declicSchool');
         abort_unless($school instanceof School, 403);
 
         $caseFiles = CaseFile::query()
@@ -71,7 +71,7 @@ class ReferentCaseController
 
     private function ensureCaseFileBelongsToReferentSchool(Request $request, CaseFile $caseFile): void
     {
-        $school = $request->attributes->get('echoSchool');
+        $school = $request->attributes->get('declicSchool');
 
         abort_unless(
             $school instanceof School && $caseFile->school_id === $school->id,

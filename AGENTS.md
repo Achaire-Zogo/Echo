@@ -1,4 +1,4 @@
-# Écho — notes pour agents
+# Déclic — notes pour agents
 
 ## Commandes de vérification
 

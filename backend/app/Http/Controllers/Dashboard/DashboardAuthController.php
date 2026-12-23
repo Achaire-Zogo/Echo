@@ -15,7 +15,7 @@ class DashboardAuthController
 
     public function create(Request $request): View|RedirectResponse
     {
-        if ($request->session()->has('echo_dashboard_referent_id')) {
+        if ($request->session()->has('declic_dashboard_referent_id')) {
             return redirect()->route('dashboard.index');
         }
 
@@ -47,8 +47,8 @@ class DashboardAuthController
         $accessToken->forceFill(['last_used_at' => now()])->save();
         $request->session()->regenerate();
         $request->session()->put([
-            'echo_dashboard_referent_id' => $accessToken->referent_id,
-            'echo_dashboard_token_hash' => $tokenHash,
+            'declic_dashboard_referent_id' => $accessToken->referent_id,
+            'declic_dashboard_token_hash' => $tokenHash,
         ]);
 
         $this->auditTrailService->record(
@@ -66,8 +66,8 @@ class DashboardAuthController
 
     public function destroy(Request $request): RedirectResponse
     {
-        $referent = $request->attributes->get('echoReferent');
-        $school = $request->attributes->get('echoSchool');
+        $referent = $request->attributes->get('declicReferent');
+        $school = $request->attributes->get('declicSchool');
 
         if ($referent !== null && $school !== null) {
             $this->auditTrailService->record(

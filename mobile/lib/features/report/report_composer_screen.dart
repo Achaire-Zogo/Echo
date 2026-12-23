@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/media/media_attachment_service.dart';
-import '../../core/models/echo_report.dart';
+import '../../core/models/declic_report.dart';
 import '../../core/models/report_attachment.dart';
 import '../../core/services/report_vault_controller.dart';
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 import '../guidance/guidance_screen.dart';
 import '../guidance/guidance_content.dart';
 import 'audio_recorder_dialog.dart';
@@ -63,13 +63,13 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: EchoPalette.waveSoft,
+                color: DeclicPalette.waveSoft,
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Text(
                 'Le contenu reste local jusqu’à la synchronisation. Les fichiers ajoutés sont copiés dans l’espace privé de l’application et leur empreinte est jointe au témoignage chiffré.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: EchoPalette.deepWater,
+                  color: DeclicPalette.deepWater,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -172,7 +172,7 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
             ),
             const SizedBox(height: 14),
             Material(
-              color: EchoPalette.waveSoft,
+              color: DeclicPalette.waveSoft,
               borderRadius: BorderRadius.circular(18),
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
@@ -195,7 +195,7 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
                     children: [
                       const Icon(
                         Icons.tips_and_updates_outlined,
-                        color: EchoPalette.deepWater,
+                        color: DeclicPalette.deepWater,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -210,7 +210,7 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
                               ),
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
-                                    color: EchoPalette.deepWater,
+                                    color: DeclicPalette.deepWater,
                                     fontWeight: FontWeight.w600,
                                   ),
                             ),
@@ -219,7 +219,7 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
                               'Voir tous les conseils pour votre situation',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: EchoPalette.wave,
+                                    color: DeclicPalette.wave,
                                     fontWeight: FontWeight.w700,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -277,7 +277,7 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
                         AttachmentMediaType.audio => Icons.graphic_eq_rounded,
                         AttachmentMediaType.video => Icons.videocam_outlined,
                         AttachmentMediaType.image => Icons.image_outlined,
-                      }, color: EchoPalette.wave),
+                      }, color: DeclicPalette.wave),
                       title: Text(
                         attachment.fileName,
                         maxLines: 1,
@@ -307,7 +307,7 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
               ),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 17),
-                backgroundColor: EchoPalette.deepWater,
+                backgroundColor: DeclicPalette.deepWater,
               ),
             ),
             const SizedBox(height: 12),
@@ -534,11 +534,11 @@ class _AttachmentAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: EchoPalette.mist),
+            border: Border.all(color: DeclicPalette.mist),
           ),
           child: Column(
             children: [
-              Icon(icon, color: EchoPalette.wave),
+              Icon(icon, color: DeclicPalette.wave),
               const SizedBox(height: 5),
               Text(label, style: Theme.of(context).textTheme.bodySmall),
             ],

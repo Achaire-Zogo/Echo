@@ -4,18 +4,18 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
-import '../models/echo_report.dart';
+import '../models/declic_report.dart';
 
 enum EvidenceMediaType { audio, video, image, document }
 
-class EchoApiException implements Exception {
-  const EchoApiException({required this.statusCode, required this.message});
+class DeclicApiException implements Exception {
+  const DeclicApiException({required this.statusCode, required this.message});
 
   final int statusCode;
   final String message;
 
   @override
-  String toString() => 'EchoApiException($statusCode): $message';
+  String toString() => 'DeclicApiException($statusCode): $message';
 }
 
 class AnonymousSessionCredentials {
@@ -174,8 +174,8 @@ class SchoolSummary {
   final String name;
 }
 
-class EchoApiClient {
-  EchoApiClient({
+class DeclicApiClient {
+  DeclicApiClient({
     http.Client? httpClient,
     String? baseUrl,
     this.timeout = const Duration(seconds: 10),
@@ -425,12 +425,12 @@ class EchoApiClient {
     try {
       response = await request.timeout(timeout);
     } on TimeoutException {
-      throw const EchoApiException(
+      throw const DeclicApiException(
         statusCode: 0,
         message: 'Le serveur ne répond pas dans le délai prévu.',
       );
     } on http.ClientException {
-      throw const EchoApiException(
+      throw const DeclicApiException(
         statusCode: 0,
         message: 'Le serveur est actuellement injoignable.',
       );
@@ -438,7 +438,7 @@ class EchoApiClient {
 
     final decoded = _decodeObject(response.bodyBytes);
     if (!expectedStatuses.contains(response.statusCode)) {
-      throw EchoApiException(
+      throw DeclicApiException(
         statusCode: response.statusCode,
         message:
             decoded['message'] as String? ?? 'Réponse inattendue du serveur.',
@@ -471,7 +471,7 @@ class EchoApiClient {
       return data;
     }
 
-    throw const EchoApiException(
+    throw const DeclicApiException(
       statusCode: 0,
       message: 'Réponse du serveur incomplète.',
     );

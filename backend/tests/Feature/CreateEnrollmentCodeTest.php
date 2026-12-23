@@ -15,14 +15,14 @@ class CreateEnrollmentCodeTest extends TestCase
     {
         $school = School::factory()->create(['code' => 'LYC-TEST']);
 
-        $exitCode = Artisan::call('echo:create-enrollment-code', ['school' => 'LYC-TEST']);
+        $exitCode = Artisan::call('declic:create-enrollment-code', ['school' => 'LYC-TEST']);
         $output = Artisan::output();
         $outputLines = array_values(array_filter(array_map('trim', explode("\n", $output))));
         $plainCode = end($outputLines);
 
         $this->assertSame(0, $exitCode);
         $this->assertStringContainsString('school_id: '.$school->id, $output);
-        $this->assertMatchesRegularExpression('/^ECHO-([A-F0-9]{4}-){4}[A-F0-9]{4}$/', $plainCode);
+        $this->assertMatchesRegularExpression('/^DECLIC-([A-F0-9]{4}-){4}[A-F0-9]{4}$/', $plainCode);
 
         $enrollmentCode = $school->enrollmentCodes()->sole();
 
@@ -32,7 +32,7 @@ class CreateEnrollmentCodeTest extends TestCase
 
     public function test_command_fails_when_the_school_does_not_exist(): void
     {
-        $this->artisan('echo:create-enrollment-code', ['school' => 'UNKNOWN'])
+        $this->artisan('declic:create-enrollment-code', ['school' => 'UNKNOWN'])
             ->expectsOutputToContain('Établissement introuvable')
             ->assertFailed();
     }

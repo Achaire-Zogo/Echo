@@ -9,7 +9,7 @@ Lazy-loaded version:
 ```php
 $posts = Post::all();
 foreach ($posts as $post) {
-    echo $post->author->name;
+    declic $post->author->name;
 }
 ```
 
@@ -18,7 +18,7 @@ Eager-loaded version:
 ```php
 $posts = Post::with('author')->get();
 foreach ($posts as $post) {
-    echo $post->author->name;
+    declic $post->author->name;
 }
 ```
 
@@ -137,7 +137,7 @@ Loads related models:
 ```php
 $posts = Post::all();
 foreach ($posts as $post) {
-    echo $post->comments->count();
+    declic $post->comments->count();
 }
 ```
 
@@ -146,7 +146,7 @@ Selects relationship counts:
 ```php
 $posts = Post::withCount('comments')->get();
 foreach ($posts as $post) {
-    echo $post->comments_count;
+    declic $post->comments_count;
 }
 ```
 

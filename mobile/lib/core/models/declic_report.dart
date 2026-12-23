@@ -6,8 +6,8 @@ enum ReportUrgency { standard, serious, immediate }
 
 enum ReportSyncStatus { draft, queued, uploaded, acknowledged }
 
-class EchoReport {
-  const EchoReport({
+class DeclicReport {
+  const DeclicReport({
     required this.id,
     required this.mode,
     required this.urgency,
@@ -37,8 +37,8 @@ class EchoReport {
 
   bool get contributesToVault => mode == EngagementMode.report;
 
-  EchoReport copyWith({ReportSyncStatus? syncStatus}) {
-    return EchoReport(
+  DeclicReport copyWith({ReportSyncStatus? syncStatus}) {
+    return DeclicReport(
       id: id,
       mode: mode,
       urgency: urgency,

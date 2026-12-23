@@ -1,4 +1,4 @@
-# Scénario de démonstration — Écho
+# Scénario de démonstration — Déclic
 
 ## Personnage
 
@@ -21,4 +21,4 @@ Amina, 15 ans, est victime de menaces répétées. Son téléphone est parfois i
 
 ## Message final
 
-Écho ne promet pas de supprimer le risque. Il redonne progressivement le contrôle à l'élève et empêche qu'une voix isolée disparaisse.
+Déclic ne promet pas de supprimer le risque. Il redonne progressivement le contrôle à l'élève et empêche qu'une voix isolée disparaisse.

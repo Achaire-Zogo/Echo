@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'core/services/report_vault_controller.dart';
-import 'core/theme/echo_theme.dart';
+import 'core/theme/declic_theme.dart';
 import 'features/cover/cover_access_controller.dart';
 import 'features/cover/cover_agenda_screen.dart';
 import 'features/home/secure_home_screen.dart';
 import 'features/shared/animated_splash_screen.dart';
 
-class EchoApp extends StatefulWidget {
-  const EchoApp({
+class DeclicApp extends StatefulWidget {
+  const DeclicApp({
     super.key,
     this.vaultController,
     this.coverAccessController,
@@ -20,10 +20,10 @@ class EchoApp extends StatefulWidget {
   final bool showSplash;
 
   @override
-  State<EchoApp> createState() => _EchoAppState();
+  State<DeclicApp> createState() => _DeclicAppState();
 }
 
-class _EchoAppState extends State<EchoApp> {
+class _DeclicAppState extends State<DeclicApp> {
   late final ReportVaultController _vaultController;
   late final CoverAccessController _coverAccessController;
   late final bool _ownsVaultController;
@@ -58,7 +58,7 @@ class _EchoAppState extends State<EchoApp> {
     return MaterialApp(
       title: 'Agenda scolaire',
       debugShowCheckedModeBanner: false,
-      theme: EchoTheme.secure(),
+      theme: DeclicTheme.secure(),
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 180),
         child: _splashVisible
@@ -75,7 +75,7 @@ class _EchoAppState extends State<EchoApp> {
               )
             : Theme(
                 key: const ValueKey('cover'),
-                data: EchoTheme.cover(),
+                data: DeclicTheme.cover(),
                 child: CoverAgendaScreen(
                   accessController: _coverAccessController,
                   onRevealSecureSpace: () =>

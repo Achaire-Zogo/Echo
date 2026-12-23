@@ -76,7 +76,7 @@ class MediaAttachmentService {
 
   Future<String> temporaryAudioPath() async {
     final directory = await getTemporaryDirectory();
-    return '${directory.path}/echo-recording-${createPrototypeUuid()}.m4a';
+    return '${directory.path}/declic-recording-${createPrototypeUuid()}.m4a';
   }
 
   Future<ReportAttachment> importFile({
@@ -91,7 +91,7 @@ class MediaAttachmentService {
 
     final id = createPrototypeUuid();
     final documents = await getApplicationDocumentsDirectory();
-    final mediaDirectory = Directory('${documents.path}/echo_media');
+    final mediaDirectory = Directory('${documents.path}/declic_media');
     await mediaDirectory.create(recursive: true);
 
     final safeName = preferredName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '-');

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/models/echo_report.dart';
+import '../../core/models/declic_report.dart';
 import '../../core/services/report_vault_controller.dart';
 import '../cover/cover_access_controller.dart';
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 import '../report/report_composer_screen.dart';
 import '../settings/cover_security_settings_screen.dart';
 import '../guidance/guidance_screen.dart';
@@ -37,7 +37,7 @@ class SecureHomeScreen extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: Image.asset(
-                        'assets/logo/echo_logo.png',
+                        'assets/logo/declic_logo.png',
                         width: 54,
                         height: 54,
                       ),
@@ -83,7 +83,7 @@ class SecureHomeScreen extends StatelessWidget {
                 _ConnectivityBanner(controller: controller),
                 const SizedBox(height: 22),
                 Material(
-                  color: EchoPalette.deepWater,
+                  color: DeclicPalette.deepWater,
                   borderRadius: BorderRadius.circular(22),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(22),
@@ -230,7 +230,7 @@ class _ConnectivityBanner extends StatelessWidget {
     final offline = controller.isOffline;
     final syncing = controller.isSyncing;
     return Material(
-      color: offline ? EchoPalette.waveSoft : EchoPalette.deepWater,
+      color: offline ? DeclicPalette.waveSoft : DeclicPalette.deepWater,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -245,7 +245,7 @@ class _ConnectivityBanner extends StatelessWidget {
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.4,
-                    color: offline ? EchoPalette.deepWater : Colors.white,
+                    color: offline ? DeclicPalette.deepWater : Colors.white,
                   ),
                 )
               else
@@ -253,7 +253,7 @@ class _ConnectivityBanner extends StatelessWidget {
                   offline
                       ? Icons.cloud_off_outlined
                       : Icons.cloud_done_outlined,
-                  color: offline ? EchoPalette.deepWater : Colors.white,
+                  color: offline ? DeclicPalette.deepWater : Colors.white,
                 ),
               const SizedBox(width: 12),
               Expanded(
@@ -267,7 +267,7 @@ class _ConnectivityBanner extends StatelessWidget {
                           ? 'Mode hors réseau. Le brouillon reste sur ce téléphone.'
                           : 'Connexion active. Les enveloppes sont chiffrées avant envoi.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: offline ? EchoPalette.deepWater : Colors.white,
+                        color: offline ? DeclicPalette.deepWater : Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -277,7 +277,7 @@ class _ConnectivityBanner extends StatelessWidget {
                         controller.lastSyncMessage!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: offline
-                              ? EchoPalette.deepWater.withValues(alpha: 0.78)
+                              ? DeclicPalette.deepWater.withValues(alpha: 0.78)
                               : Colors.white.withValues(alpha: 0.86),
                         ),
                       ),
@@ -287,7 +287,7 @@ class _ConnectivityBanner extends StatelessWidget {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: offline ? EchoPalette.deepWater : Colors.white,
+                color: offline ? DeclicPalette.deepWater : Colors.white,
               ),
             ],
           ),
@@ -358,7 +358,7 @@ class _EnrollmentCodeDialogState extends State<_EnrollmentCodeDialog> {
             enableSuggestions: false,
             decoration: const InputDecoration(
               labelText: 'Code anonyme',
-              hintText: 'ECHO-XXXX-…',
+              hintText: 'DECLIC-XXXX-…',
             ),
             onSubmitted: _submit,
           ),
@@ -429,10 +429,10 @@ class _EngagementPath extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: EchoPalette.waveSoft,
+                    color: DeclicPalette.waveSoft,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(icon, color: EchoPalette.wave),
+                  child: Icon(icon, color: DeclicPalette.wave),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -477,7 +477,7 @@ class _QuietAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: EchoPalette.mist,
+      color: DeclicPalette.mist,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -487,7 +487,7 @@ class _QuietAction extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: EchoPalette.deepWater),
+              Icon(icon, color: DeclicPalette.deepWater),
               const SizedBox(height: 16),
               Text(title, style: Theme.of(context).textTheme.titleMedium),
               Text(detail, style: Theme.of(context).textTheme.bodySmall),

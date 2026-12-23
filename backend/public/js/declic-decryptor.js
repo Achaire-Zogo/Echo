@@ -1,5 +1,5 @@
 /**
- * Écho — déchiffrement local d'enveloppes (prototype, non audité).
+ * Déclic — déchiffrement local d'enveloppes (prototype, non audité).
  *
  * Tout se passe dans le navigateur du référent : la clé privée n'est ni
  * transmise ni stockée. L'arithmétique X25519 utilise BigInt et n'est pas
@@ -10,7 +10,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = factory();
   } else {
-    root.EchoDecryptor = factory();
+    root.DeclicDecryptor = factory();
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -110,7 +110,7 @@
     return bytesToHex(new Uint8Array(digest));
   }
 
-  // ---- Déchiffrement de l'enveloppe hybride echo-hybrid-envelope-v1 ----
+  // ---- Déchiffrement de l'enveloppe hybride declic-hybrid-envelope-v1 ----
   async function unwrapContentKey(wrapDoc, recipientKeyId, privateKeyBytes) {
     const ephemeralPublic = b64ToBytes(wrapDoc.ephemeral_public_key);
     const sharedSecret = x25519(privateKeyBytes, ephemeralPublic);
@@ -121,7 +121,7 @@
         name: 'HKDF',
         hash: 'SHA-256',
         salt: ephemeralPublic,
-        info: utf8Bytes('echo-key-wrap-v1|' + recipientKeyId),
+        info: utf8Bytes('declic-key-wrap-v1|' + recipientKeyId),
       },
       hkdfKey,
       256
@@ -131,7 +131,7 @@
     const ciphertextAndTag = concatBytes(b64ToBytes(wrapDoc.ciphertext), b64ToBytes(wrapDoc.tag));
 
     const contentKeyBytes = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: b64ToBytes(wrapDoc.nonce), additionalData: utf8Bytes('echo-report-key-wrap-v1') },
+      { name: 'AES-GCM', iv: b64ToBytes(wrapDoc.nonce), additionalData: utf8Bytes('declic-report-key-wrap-v1') },
       wrappingKey,
       ciphertextAndTag
     );
@@ -146,7 +146,7 @@
     }
 
     const envelope = parseB64Json(report.encrypted_payload);
-    if (envelope.scheme !== 'echo-hybrid-envelope-v1') {
+    if (envelope.scheme !== 'declic-hybrid-envelope-v1') {
       throw new Error('Schéma d’enveloppe inconnu.');
     }
 
@@ -169,7 +169,7 @@
     const contentCiphertextAndTag = concatBytes(b64ToBytes(envelope.ciphertext), b64ToBytes(envelope.tag));
 
     const plainBytes = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: b64ToBytes(envelope.nonce), additionalData: utf8Bytes('echo-report-content-v1') },
+      { name: 'AES-GCM', iv: b64ToBytes(envelope.nonce), additionalData: utf8Bytes('declic-report-content-v1') },
       contentKey,
       contentCiphertextAndTag
     );

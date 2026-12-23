@@ -14,7 +14,7 @@ class SchoolSeeder extends Seeder
         $school = School::firstOrCreate(
             ['code' => 'LYC-PILOTE'],
             [
-                'name' => 'Lycée pilote Écho',
+                'name' => 'Lycée pilote Déclic',
                 'testimony_threshold' => 3,
             ],
         );
@@ -30,17 +30,23 @@ class SchoolSeeder extends Seeder
             ],
         );
 
+        // Clé publique de démonstration FIXE : la privée correspondante est
+        // documentée pour les démos. JAMAIS de clé fixe en production —
+        // utiliser `php artisan declic:create-referent-key` à la place.
         $referent->keys()->firstOrCreate(
             ['key_version' => 1],
             [
                 'algorithm' => 'X25519',
-                'public_key' => base64_encode(random_bytes(32)),
+                'public_key' => env(
+                    'DECLIC_REFERENT_DEMO_PUBLIC_KEY',
+                    'G7UxWHzVh5v+4v5lX1hxlS9b0hf4IDkONlMb/VxT6Ek='
+                ),
                 'valid_from' => now()->subDay(),
                 'valid_until' => now()->addYear(),
             ],
         );
 
-        $demoEnrollmentCode = env('ECHO_ENROLLMENT_DEMO_CODE');
+        $demoEnrollmentCode = env('DECLIC_ENROLLMENT_DEMO_CODE');
 
         if (is_string($demoEnrollmentCode) && strlen($demoEnrollmentCode) >= 12) {
             $school->enrollmentCodes()->firstOrCreate(
@@ -54,7 +60,7 @@ class SchoolSeeder extends Seeder
             );
         }
 
-        $demoToken = env('ECHO_REFERENT_DEMO_TOKEN');
+        $demoToken = env('DECLIC_REFERENT_DEMO_TOKEN');
 
         if (is_string($demoToken) && strlen($demoToken) >= 32) {
             $referent->accessTokens()->firstOrCreate(

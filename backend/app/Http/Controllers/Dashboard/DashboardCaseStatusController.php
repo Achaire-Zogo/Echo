@@ -15,7 +15,7 @@ class DashboardCaseStatusController
 
     public function update(UpdateCaseStatusRequest $request, CaseFile $caseFile): RedirectResponse
     {
-        $school = $request->attributes->get('echoSchool');
+        $school = $request->attributes->get('declicSchool');
         abort_unless($school instanceof School && $caseFile->school_id === $school->id, 404);
         $validated = $request->validated();
 

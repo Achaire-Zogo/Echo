@@ -12,8 +12,8 @@ class RequireReferentDashboardSession
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $referentId = $request->session()->get('echo_dashboard_referent_id');
-        $tokenHash = $request->session()->get('echo_dashboard_token_hash');
+        $referentId = $request->session()->get('declic_dashboard_referent_id');
+        $tokenHash = $request->session()->get('declic_dashboard_token_hash');
 
         if (! is_string($referentId) || ! is_string($tokenHash)) {
             return redirect()->guest(route('dashboard.login'));
@@ -31,8 +31,8 @@ class RequireReferentDashboardSession
 
         if ($accessToken === null || ! $accessToken->referent->is_active) {
             $request->session()->forget([
-                'echo_dashboard_referent_id',
-                'echo_dashboard_token_hash',
+                'declic_dashboard_referent_id',
+                'declic_dashboard_token_hash',
             ]);
 
             return redirect()
@@ -40,8 +40,8 @@ class RequireReferentDashboardSession
                 ->withErrors(['token' => 'Votre accès référent a expiré ou a été révoqué.']);
         }
 
-        $request->attributes->set('echoReferent', $accessToken->referent);
-        $request->attributes->set('echoSchool', $accessToken->referent->school);
+        $request->attributes->set('declicReferent', $accessToken->referent);
+        $request->attributes->set('declicSchool', $accessToken->referent->school);
 
         return $next($request);
     }

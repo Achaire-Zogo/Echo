@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 import '../cover/cover_access_controller.dart';
 
 class CoverSecuritySettingsScreen extends StatefulWidget {
@@ -48,13 +48,13 @@ class _CoverSecuritySettingsScreenState
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: EchoPalette.waveSoft,
+              color: DeclicPalette.waveSoft,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               'Le code protège le camouflage. L’adresse de récupération est facultative : elle peut aider à retrouver l’accès, mais elle crée aussi une information permettant potentiellement de vous contacter. Ne la renseignez que si vous comprenez ce compromis.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: EchoPalette.deepWater,
+                color: DeclicPalette.deepWater,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -118,7 +118,7 @@ class _CoverSecuritySettingsScreenState
                     configured
                         ? Icons.check_circle_outline
                         : Icons.info_outline,
-                    color: configured ? EchoPalette.wave : EchoPalette.signal,
+                    color: configured ? DeclicPalette.wave : DeclicPalette.signal,
                   );
                 },
               ),

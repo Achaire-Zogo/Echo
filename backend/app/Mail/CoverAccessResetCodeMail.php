@@ -17,7 +17,7 @@ class CoverAccessResetCodeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Votre code de réinitialisation Écho',
+            subject: 'Votre code de réinitialisation Déclic',
         );
     }
 

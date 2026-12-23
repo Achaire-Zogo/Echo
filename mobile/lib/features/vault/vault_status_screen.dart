@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/models/echo_report.dart';
+import '../../core/models/declic_report.dart';
 import '../../core/services/report_vault_controller.dart';
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 
 class VaultStatusScreen extends StatelessWidget {
   const VaultStatusScreen({super.key, required this.controller});
@@ -55,12 +55,12 @@ class _EmptyVault extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: EchoPalette.waveSoft,
+        color: DeclicPalette.waveSoft,
         borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
         children: [
-          const Icon(Icons.lock_outline_rounded, size: 42, color: EchoPalette.wave),
+          const Icon(Icons.lock_outline_rounded, size: 42, color: DeclicPalette.wave),
           const SizedBox(height: 14),
           Text(
             'Le coffre est vide',
@@ -81,7 +81,7 @@ class _EmptyVault extends StatelessWidget {
 class _ReportCard extends StatelessWidget {
   const _ReportCard({required this.report, required this.controller});
 
-  final EchoReport report;
+  final DeclicReport report;
   final ReportVaultController controller;
 
   @override
@@ -95,7 +95,7 @@ class _ReportCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(26),
         border: Border.all(
-          color: thresholdReached ? EchoPalette.wave : EchoPalette.mist,
+          color: thresholdReached ? DeclicPalette.wave : DeclicPalette.mist,
           width: thresholdReached ? 1.5 : 1,
         ),
       ),
@@ -116,7 +116,7 @@ class _ReportCard extends StatelessWidget {
               ),
               Icon(
                 thresholdReached ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
-                color: thresholdReached ? EchoPalette.wave : EchoPalette.ink,
+                color: thresholdReached ? DeclicPalette.wave : DeclicPalette.ink,
               ),
             ],
           ),
@@ -137,7 +137,7 @@ class _ReportCard extends StatelessWidget {
                     height: 8,
                     margin: EdgeInsets.only(right: index == 2 ? 0 : 6),
                     decoration: BoxDecoration(
-                      color: index < voices ? EchoPalette.wave : EchoPalette.mist,
+                      color: index < voices ? DeclicPalette.wave : DeclicPalette.mist,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -151,7 +151,7 @@ class _ReportCard extends StatelessWidget {
                   : '$voices/${ReportVaultController.threshold} voix indépendantes',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: thresholdReached ? EchoPalette.wave : EchoPalette.ink,
+                    color: thresholdReached ? DeclicPalette.wave : DeclicPalette.ink,
                   ),
             ),
             const SizedBox(height: 12),
@@ -200,7 +200,7 @@ class _HashLine extends StatelessWidget {
             '${value.substring(0, 18)}…',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontFamily: 'monospace',
-                  color: EchoPalette.wave,
+                  color: DeclicPalette.wave,
                 ),
           ),
         ),

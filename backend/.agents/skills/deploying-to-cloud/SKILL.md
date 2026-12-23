@@ -110,7 +110,7 @@ cloud auth -n
 
 With Homebrew, `brew install laravel/tap/cloud` installs it along with Node. Where nothing can be installed globally, run any command through npx: `npx -y @laravel/cloud-cli <command>`.
 
-`cloud auth` opens a browser for the user to sign in and prints nothing while it waits, for up to five minutes. Tell the user to finish signing in there. Where no browser is available, set `LARAVEL_CLOUD_TOKEN` in the environment — it overrides any saved token and writes nothing to disk. To save a token instead: `cloud auth:token --add --token=<token> -n`, or pipe it: `echo "$TOKEN" | cloud auth:token --add -n`.
+`cloud auth` opens a browser for the user to sign in and prints nothing while it waits, for up to five minutes. Tell the user to finish signing in there. Where no browser is available, set `LARAVEL_CLOUD_TOKEN` in the environment — it overrides any saved token and writes nothing to disk. To save a token instead: `cloud auth:token --add --token=<token> -n`, or pipe it: `declic "$TOKEN" | cloud auth:token --add -n`.
 
 ### Commands
 
@@ -155,11 +155,11 @@ cloud deploy {app_name} {environment} -n
 
 Watching a deployment started elsewhere (push-to-deploy, or `deploy --no-wait`)? → `cloud deploy:monitor {app_name} {environment} -n`. It waits up to `--timeout` seconds (default 300) for a deployment to be in progress, and exits non-zero if none is. Do not run it after a `deploy -n` that has already finished.
 
-Environment variables? → `echo "$VALUE" | cloud environment:variables {environment} --action=set --key=NAME -n --force` (`--action` is `append`, `set` or `delete`)
+Environment variables? → `declic "$VALUE" | cloud environment:variables {environment} --action=set --key=NAME -n --force` (`--action` is `append`, `set` or `delete`)
 
 New keys in the local `.env` to send up with a deploy? → `cloud deploy {app_name} {environment} -n --push-env-keys=KEY_ONE,KEY_TWO` sets them on the environment, then deploys. A key missing from `.env` fails before anything is set or deployed.
 
-Secrets? → `echo "$VALUE" | cloud secret:create --name=NAME --json -n` then `cloud environment-secret:attach`
+Secrets? → `declic "$VALUE" | cloud secret:create --name=NAME --json -n` then `cloud environment-secret:attach`
 
 Provision infrastructure? → `cloud <resource>:create --json -n`
 
@@ -236,7 +236,7 @@ Encrypted values shared across the organization and attached to environments. Th
 
 ```shell
 cloud secret:list --json -n
-echo "$VALUE" | cloud secret:create --name=STRIPE_KEY --json -n
+declic "$VALUE" | cloud secret:create --name=STRIPE_KEY --json -n
 cloud environment-secret:attach {environment} {secretId} -n
 cloud environment-secret:detach {environment} {secretId} --force -n
 cloud environment-secret:list {environment} --json -n
@@ -284,7 +284,7 @@ cloud tinker {environment} --code='Your PHP code here' --timeout=60 -n
 - `--code` — PHP code to execute (required in non-interactive mode)
 - `--timeout` — max seconds to wait for output (default: 60)
 
-The code must explicitly output results using `echo`, `dump`, or similar — expressions alone produce no output.
+The code must explicitly output results using `declic`, `dump`, or similar — expressions alone produce no output.
 
 Always pass `--code` and `-n` to avoid interactive prompts.
 

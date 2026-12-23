@@ -1,9 +1,9 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.3.12)  23 DEC 2026 14:11
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.3.12)  23 DEC 2026 14:35
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
-**echo-beamer.tex
-(./echo-beamer.tex
+**declic-beamer.tex
+(./declic-beamer.tex
 LaTeX2e <2021-11-15> patch level 1
 L3 programming layer <2022-01-21>
 (/usr/share/texlive/texmf-dist/tex/latex/beamer/beamer.cls
@@ -945,8 +945,8 @@ File: l3backend-pdftex.def 2022-01-12 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count355
 \l__pdf_internal_box=\box82
 )
-(./echo-beamer.aux)
-\openout1 = `echo-beamer.aux'.
+(./declic-beamer.aux)
+\openout1 = `declic-beamer.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 68.
 LaTeX Font Info:    ... okay on input line 68.
@@ -1040,9 +1040,9 @@ LaTeX Info: Redefining \ref on input line 68.
 LaTeX Info: Redefining \pageref on input line 68.
 LaTeX Info: Redefining \nameref on input line 68.
 
-(./echo-beamer.out) (./echo-beamer.out)
+(./declic-beamer.out) (./declic-beamer.out)
 \@outlinefile=\write5
-\openout5 = `echo-beamer.out'.
+\openout5 = `declic-beamer.out'.
 
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
 (Font)                  OT1/cmr/m/n --> OT1/cmss/m/n on input line 68.
@@ -1130,7 +1130,7 @@ Dictionary: translator-theorem-dictionary, Language: English
 \c@mv@boldtabular=\count364
 LaTeX Info: Redefining \degres on input line 68.
 LaTeX Info: Redefining \up on input line 68.
- (./echo-beamer.nav)
+ (./declic-beamer.nav)
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
 (Font)              scaled to size 6.0pt on input line 68.
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
@@ -1139,11 +1139,11 @@ LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
 (Font)              scaled to size 88.0pt on input line 84.
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/n' will be
 (Font)              scaled to size 88.0pt on input line 84.
-<../mobile/assets/logo/echo_logo.png, id=37, 513.92pt x 513.92pt>
-File: ../mobile/assets/logo/echo_logo.png Graphic file (type png)
-<use ../mobile/assets/logo/echo_logo.png>
-Package pdftex.def Info: ../mobile/assets/logo/echo_logo.png  used on input lin
-e 84.
+<../mobile/assets/logo/declic_logo.png, id=37, 513.92pt x 513.92pt>
+File: ../mobile/assets/logo/declic_logo.png Graphic file (type png)
+<use ../mobile/assets/logo/declic_logo.png>
+Package pdftex.def Info: ../mobile/assets/logo/declic_logo.png  used on input l
+ine 84.
 (pdftex.def)             Requested size: 33.57404pt x 33.57065pt.
 LaTeX Font Info:    Font shape `T1/lato-TLF/m/n' will be
 (Font)              scaled to size 20.74pt on input line 84.
@@ -1163,7 +1163,7 @@ Underfull \hbox (badness 7740) in paragraph at lines 84--84
 [1
 
 {/home/zaz/.texlive2021/texmf-var/fonts/map/pdftex/updmap/pdftex.map} <../mobil
-e/assets/logo/echo_logo.png>]
+e/assets/logo/declic_logo.png>]
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/n' will be
 (Font)              scaled to size 10.95pt on input line 113.
 LaTeX Font Info:    Font shape `T1/lato-TLF/b/n' will be
@@ -1206,17 +1206,17 @@ thkerncmss.
 File: screenshots/agenda-empty.jpg Graphic file (type jpg)
 <use screenshots/agenda-empty.jpg>
 Package pdftex.def Info: screenshots/agenda-empty.jpg  used on input line 144.
-(pdftex.def)             Requested size: 42.84183pt x 95.21596pt.
+(pdftex.def)             Requested size: 43.13957pt x 95.88474pt.
 <screenshots/agenda-form.jpg, id=55, 461.725pt x 1027.84pt>
 File: screenshots/agenda-form.jpg Graphic file (type jpg)
 <use screenshots/agenda-form.jpg>
 Package pdftex.def Info: screenshots/agenda-form.jpg  used on input line 144.
-(pdftex.def)             Requested size: 42.7723pt x 95.21596pt.
+(pdftex.def)             Requested size: 43.0682pt x 95.88474pt.
 <screenshots/secure-home.jpg, id=56, 722.7pt x 1606.0pt>
 File: screenshots/secure-home.jpg Graphic file (type jpg)
 <use screenshots/secure-home.jpg>
 Package pdftex.def Info: screenshots/secure-home.jpg  used on input line 144.
-(pdftex.def)             Requested size: 42.84183pt x 95.21596pt.
+(pdftex.def)             Requested size: 43.13957pt x 95.88474pt.
 
 [3
 
@@ -1243,34 +1243,34 @@ File: t1cmtt.fd 2019/12/16 v2.5j Standard LaTeX font definitions
 
 ]
 \tf@nav=\write6
-\openout6 = `echo-beamer.nav'.
+\openout6 = `declic-beamer.nav'.
 
 \tf@toc=\write7
-\openout7 = `echo-beamer.toc'.
+\openout7 = `declic-beamer.toc'.
 
 \tf@snm=\write8
-\openout8 = `echo-beamer.snm'.
+\openout8 = `declic-beamer.snm'.
 
 
-(./echo-beamer.aux)
-Package rerunfilecheck Info: File `echo-beamer.out' has not changed.
+(./declic-beamer.aux)
+Package rerunfilecheck Info: File `declic-beamer.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
  29050 strings out of 480247
- 577573 string characters out of 5896151
- 843142 words of memory out of 5000000
+ 577629 string characters out of 5896151
+ 843172 words of memory out of 5000000
  46360 multiletter control sequences out of 15000+600000
  877688 words of font info for 85 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 128i,13n,122p,391b,1442s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 128i,13n,122p,393b,1442s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}{/usr/share/texliv
 e/texmf-dist/fonts/enc/dvips/lato/a_cl4kdn.enc}</usr/share/texlive/texmf-dist/f
 onts/type1/typoland/lato/Lato-Bold.pfb></usr/share/texlive/texmf-dist/fonts/typ
 e1/typoland/lato/Lato-Italic.pfb></usr/share/texlive/texmf-dist/fonts/type1/typ
 oland/lato/Lato-Regular.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt0
 900.pfb>
-Output written on echo-beamer.pdf (6 pages, 359705 bytes).
+Output written on declic-beamer.pdf (6 pages, 359737 bytes).
 PDF statistics:
  115 PDF objects out of 1000 (max. 8388607)
  65 compressed objects within 1 object stream

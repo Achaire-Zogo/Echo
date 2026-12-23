@@ -1,4 +1,4 @@
-# echo_mobile
+# declic_mobile
 
 A new Flutter project.
 

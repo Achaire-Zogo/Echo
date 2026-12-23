@@ -7,7 +7,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('echo:create-enrollment-code {school : Identifiant ou code de l’établissement} {--uses=1} {--expires-in-days=30} {--label=}')]
+#[Signature('declic:create-enrollment-code {school : Identifiant ou code de l’établissement} {--uses=1} {--expires-in-days=30} {--label=}')]
 #[Description('Crée un code d’inscription anonyme et ne conserve que son empreinte')]
 class CreateEnrollmentCode extends Command
 {
@@ -26,7 +26,7 @@ class CreateEnrollmentCode extends Command
         }
 
         $alphabeticalHex = strtoupper(bin2hex(random_bytes(10)));
-        $plainCode = 'ECHO-'.implode('-', str_split($alphabeticalHex, 4));
+        $plainCode = 'DECLIC-'.implode('-', str_split($alphabeticalHex, 4));
         $expiresInDays = (int) $this->option('expires-in-days');
 
         $school->enrollmentCodes()->create([

@@ -28,8 +28,8 @@ class RequireAnonymousAccessToken
             return response()->json(['message' => 'Session anonyme invalide ou expirée.'], 401);
         }
 
-        $request->attributes->set('echoAnonymousSession', $session);
-        $request->attributes->set('echoAnonymousSchool', $session->school);
+        $request->attributes->set('declicAnonymousSession', $session);
+        $request->attributes->set('declicAnonymousSchool', $session->school);
 
         return $next($request);
     }

@@ -31,8 +31,8 @@ class RequireReferentAccessToken
             return response()->json(['message' => 'Jeton référent invalide.'], 401);
         }
 
-        $request->attributes->set('echoReferent', $accessToken->referent);
-        $request->attributes->set('echoSchool', $accessToken->referent->school);
+        $request->attributes->set('declicReferent', $accessToken->referent);
+        $request->attributes->set('declicSchool', $accessToken->referent->school);
 
         return $next($request);
     }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class EchoPalette {
+class DeclicPalette {
   static const ink = Color(0xFF17324A);
   static const deepWater = Color(0xFF0F2537);
   static const wave = Color(0xFF3C8D86);
@@ -11,46 +11,46 @@ class EchoPalette {
   static const gold = Color(0xFFD6A84F);
 }
 
-class EchoTheme {
+class DeclicTheme {
   static ThemeData secure() {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: EchoPalette.wave,
+      seedColor: DeclicPalette.wave,
       brightness: Brightness.light,
-      primary: EchoPalette.wave,
-      surface: EchoPalette.paper,
-      error: EchoPalette.signal,
+      primary: DeclicPalette.wave,
+      surface: DeclicPalette.paper,
+      error: DeclicPalette.signal,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: EchoPalette.paper,
+      scaffoldBackgroundColor: DeclicPalette.paper,
       textTheme: const TextTheme(
         displaySmall: TextStyle(
-          color: EchoPalette.deepWater,
+          color: DeclicPalette.deepWater,
           fontSize: 34,
           fontWeight: FontWeight.w700,
           height: 1.05,
           letterSpacing: -1.2,
         ),
         headlineSmall: TextStyle(
-          color: EchoPalette.deepWater,
+          color: DeclicPalette.deepWater,
           fontSize: 24,
           fontWeight: FontWeight.w700,
           height: 1.12,
         ),
         titleLarge: TextStyle(
-          color: EchoPalette.deepWater,
+          color: DeclicPalette.deepWater,
           fontSize: 19,
           fontWeight: FontWeight.w700,
         ),
         bodyLarge: TextStyle(
-          color: EchoPalette.ink,
+          color: DeclicPalette.ink,
           fontSize: 16,
           height: 1.42,
         ),
         bodyMedium: TextStyle(
-          color: EchoPalette.ink,
+          color: DeclicPalette.ink,
           fontSize: 14,
           height: 1.45,
         ),
@@ -60,15 +60,15 @@ class EchoTheme {
         fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: EchoPalette.mist),
+          borderSide: const BorderSide(color: DeclicPalette.mist),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: EchoPalette.mist),
+          borderSide: const BorderSide(color: DeclicPalette.mist),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: EchoPalette.wave, width: 1.6),
+          borderSide: const BorderSide(color: DeclicPalette.wave, width: 1.6),
         ),
       ),
     );

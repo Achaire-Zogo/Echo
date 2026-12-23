@@ -18,7 +18,7 @@ class ReportEvidenceController
     public function store(StoreReportEvidenceRequest $request, EncryptedReport $report): JsonResponse
     {
         $validated = $request->validated();
-        $anonymousSchool = $request->attributes->get('echoAnonymousSchool');
+        $anonymousSchool = $request->attributes->get('declicAnonymousSchool');
 
         abort_unless(
             $anonymousSchool instanceof School && $anonymousSchool->id === $report->school_id,

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
 
-import '../models/echo_report.dart';
+import '../models/declic_report.dart';
 import '../models/report_attachment.dart';
 
 class EncryptionRecipientPublicKey {
@@ -47,9 +47,9 @@ class HybridEncryptedReport {
 class HybridEnvelopeCipher {
   static const contentAlgorithm = 'AES-256-GCM';
   static const wrappingAlgorithm = 'X25519-HKDF-SHA256-AES256GCM';
-  static const scheme = 'echo-hybrid-envelope-v1';
-  static final _contentAad = utf8.encode('echo-report-content-v1');
-  static final _wrappingAad = utf8.encode('echo-report-key-wrap-v1');
+  static const scheme = 'declic-hybrid-envelope-v1';
+  static final _contentAad = utf8.encode('declic-report-content-v1');
+  static final _wrappingAad = utf8.encode('declic-report-key-wrap-v1');
 
   final _aes = AesGcm.with256bits();
   final _x25519 = X25519();
@@ -158,7 +158,7 @@ class HybridEnvelopeCipher {
     final wrappingKey = await _hkdf.deriveKey(
       secretKey: sharedSecret,
       nonce: ephemeralPublicKey.bytes,
-      info: utf8.encode('echo-key-wrap-v1|${recipient.recipientKeyId}'),
+      info: utf8.encode('declic-key-wrap-v1|${recipient.recipientKeyId}'),
     );
     final wrappingNonce = _aes.newNonce();
     final wrappedKeyBox = await _aes.encrypt(

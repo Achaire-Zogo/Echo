@@ -16,7 +16,7 @@ class CreateReferentAccessTokenTest extends TestCase
     {
         $referent = Referent::factory()->create();
 
-        $exitCode = Artisan::call('echo:create-referent-token', ['referent' => $referent->id]);
+        $exitCode = Artisan::call('declic:create-referent-token', ['referent' => $referent->id]);
         $outputLines = array_values(array_filter(array_map('trim', explode("\n", Artisan::output()))));
         $plainToken = end($outputLines);
 
@@ -34,7 +34,7 @@ class CreateReferentAccessTokenTest extends TestCase
         $referent = Referent::factory()->create();
         $referent->school->forceFill(['code' => 'LYC-REF'])->save();
 
-        $exitCode = Artisan::call('echo:create-referent-token', ['referent' => 'LYC-REF']);
+        $exitCode = Artisan::call('declic:create-referent-token', ['referent' => 'LYC-REF']);
 
         $this->assertSame(0, $exitCode);
         $this->assertSame(1, $referent->accessTokens()->count());
@@ -45,7 +45,7 @@ class CreateReferentAccessTokenTest extends TestCase
         $referent = Referent::factory()->create();
         Referent::factory()->create(['school_id' => $referent->school_id]);
 
-        $exitCode = Artisan::call('echo:create-referent-token', [
+        $exitCode = Artisan::call('declic:create-referent-token', [
             'referent' => $referent->school->code,
         ]);
 
@@ -55,7 +55,7 @@ class CreateReferentAccessTokenTest extends TestCase
 
     public function test_command_fails_when_the_referent_does_not_exist(): void
     {
-        $this->artisan('echo:create-referent-token', ['referent' => fake()->uuid()])
+        $this->artisan('declic:create-referent-token', ['referent' => fake()->uuid()])
             ->expectsOutputToContain('Référent introuvable')
             ->assertFailed();
     }

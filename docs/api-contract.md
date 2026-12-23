@@ -1,4 +1,4 @@
-# Contrat API Écho — v1 initiale
+# Contrat API Déclic — v1 initiale
 
 Toutes les données sensibles sont déjà chiffrées côté client. Les exemples représentent des enveloppes opaques pour le serveur.
 
@@ -18,7 +18,7 @@ Les jetons référent sont opaques et générés aléatoirement. Le serveur cons
 Création locale :
 
 ```sh
-php artisan echo:create-referent-token <referent-id|code-établissement>
+php artisan declic:create-referent-token <referent-id|code-établissement>
 ```
 
 Cette mécanique reste une base de prototype. Un pilote réel doit ajouter MFA, gestion de session, rotation et procédures de révocation opérationnelles.
@@ -38,7 +38,7 @@ Réponse :
 
 Annuaire public des établissements, sans donnée sensible. Le mobile l’utilise
 pour découvrir automatiquement l’établissement lorsqu’un seul est configuré,
-ce qui évite tout paramètre de compilation `ECHO_SCHOOL_ID`.
+ce qui évite tout paramètre de compilation `DECLIC_SCHOOL_ID`.
 
 ```json
 {
@@ -74,7 +74,7 @@ Réponse implémentée :
 ```json
 {
   "school_id": "uuid",
-  "enrollment_code": "ECHO-1234-5678"
+  "enrollment_code": "DECLIC-1234-5678"
 }
 ```
 
@@ -205,7 +205,7 @@ Réponses :
 ```json
 {
   "v": 1,
-  "scheme": "echo-hybrid-envelope-v1",
+  "scheme": "declic-hybrid-envelope-v1",
   "alg": "AES-256-GCM",
   "nonce": "base64",
   "ciphertext": "base64",

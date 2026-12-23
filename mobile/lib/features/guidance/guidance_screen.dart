@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 import 'guidance_content.dart';
 
 /// Centre de conseils : la victime choisit sa situation
@@ -48,15 +48,15 @@ class _GuidanceScreenState extends State<GuidanceScreen> {
                     size: 18,
                     color: situation.id == _selected.id
                         ? Colors.white
-                        : EchoPalette.deepWater,
+                        : DeclicPalette.deepWater,
                   ),
                   label: Text(situation.title),
                   selected: situation.id == _selected.id,
-                  selectedColor: EchoPalette.deepWater,
+                  selectedColor: DeclicPalette.deepWater,
                   labelStyle: TextStyle(
                     color: situation.id == _selected.id
                         ? Colors.white
-                        : EchoPalette.ink,
+                        : DeclicPalette.ink,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => setState(() => _selected = situation),
@@ -72,7 +72,7 @@ class _GuidanceScreenState extends State<GuidanceScreen> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: EchoPalette.deepWater,
+              color: DeclicPalette.deepWater,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
@@ -149,10 +149,10 @@ class _SituationDetail extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: EchoPalette.waveSoft,
+                  color: DeclicPalette.waveSoft,
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: Icon(situation.icon, color: EchoPalette.wave),
+                child: Icon(situation.icon, color: DeclicPalette.wave),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -185,14 +185,14 @@ class _SituationDetail extends StatelessWidget {
                     height: 26,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: EchoPalette.mist,
+                      color: DeclicPalette.mist,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
                       '${index + 1}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: EchoPalette.deepWater,
+                        color: DeclicPalette.deepWater,
                       ),
                     ),
                   ),

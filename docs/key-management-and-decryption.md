@@ -5,7 +5,7 @@ Ce document distingue explicitement deux choses :
 1. **l’architecture cible**, nécessaire pour un pilote réel ;
 2. **l’état actuel du prototype**, qui ne doit pas être présenté comme déjà complet.
 
-Dans Écho, il faut aussi distinguer l’**administrateur technique** du **référent de protection** :
+Dans Déclic, il faut aussi distinguer l’**administrateur technique** du **référent de protection** :
 
 - l’administrateur technique maintient le serveur, les référents, les clés publiques et les jetons ; il ne doit pas lire les témoignages ;
 - le référent suit les dossiers dans le dashboard et sera le seul détenteur de la clé privée permettant le déchiffrement local.
@@ -59,7 +59,7 @@ Actuellement :
 
 - `GET /api/v1/schools/{school}/encryption-keys` distribue bien les clés publiques actives ;
 - le mobile les utilise réellement pour envelopper les clés de contenu ;
-- `php artisan echo:create-referent-key LYC-PILOTE` génère une **vraie paire X25519** : la clé publique est enregistrée, la clé privée affichée une seule fois puis oubliée du serveur (`--revoke-others` révoque les versions précédentes) ;
+- `php artisan declic:create-referent-key LYC-PILOTE` génère une **vraie paire X25519** : la clé publique est enregistrée, la clé privée affichée une seule fois puis oubliée du serveur (`--revoke-others` révoque les versions précédentes) ;
 - le déchiffrement fonctionne **dans le navigateur du référent** (voir section 4) ;
 - les clés seedées historiques restent des valeurs de démonstration sans clé privée exploitable — seuls les signalements chiffrés pour une clé créée par la commande sont déchiffrables.
 
@@ -105,7 +105,7 @@ shared_secret    = X25519(clé_privée_éphémère, clé_publique_référent)
 wrapping_key     = HKDF-SHA256(
                      shared_secret,
                      sel = clé_publique_éphémère,
-                     info = "echo-key-wrap-v1|" + recipient_key_id
+                     info = "declic-key-wrap-v1|" + recipient_key_id
                    )
 wrapped_key      = AES-256-GCM(wrapping_key, nonce_aléatoire, content_key)
 content_hash     = SHA-256(json_canonique)
@@ -150,9 +150,9 @@ L’outil local doit refuser l’enveloppe si :
 - le tag AES-GCM du contenu est invalide ;
 - l’identifiant de clé référent ne correspond pas à une clé connue ;
 - l’empreinte SHA-256 du contenu déchiffré ne correspond pas à `content_commitment` ;
-- la version de schéma n’est pas `echo-hybrid-envelope-v1`.
+- la version de schéma n’est pas `declic-hybrid-envelope-v1`.
 
-Le déchiffrement est implémenté en JavaScript (`backend/public/js/echo-decryptor.js`), exécuté **uniquement dans le navigateur du référent** depuis la page du dossier : la clé privée y est collée, utilisée en mémoire, puis effacée du formulaire ; elle n’est ni transmise ni stockée. Le serveur Laravel ne déchiffre jamais : il se contente de livrer l’enveloppe illisible. La compromise du serveur ne révèle donc toujours aucun témoignage.
+Le déchiffrement est implémenté en JavaScript (`backend/public/js/declic-decryptor.js`), exécuté **uniquement dans le navigateur du référent** depuis la page du dossier : la clé privée y est collée, utilisée en mémoire, puis effacée du formulaire ; elle n’est ni transmise ni stockée. Le serveur Laravel ne déchiffre jamais : il se contente de livrer l’enveloppe illisible. La compromise du serveur ne révèle donc toujours aucun témoignage.
 
 Écart assumé par rapport à l’architecture cible : la génération actuelle de la paire se fait côté serveur (la clé privée n’y est pas conservée, mais elle y transite à la génération) et l’arithmétique X25519 du prototype utilise des BigInt non constants en temps. Avant un pilote réel, la génération doit migrer sur l’appareil du référent et l’implémentation doit être auditée. Le mécanisme est validé de bout en bout : une enveloppe produite par le code mobile de production est déchiffrée dans le navigateur, l’empreinte SHA-256 est revérifiée, et une mauvaise clé est rejetée.
 
@@ -160,7 +160,7 @@ Le déchiffrement est implémenté en JavaScript (`backend/public/js/echo-decryp
 
 ```mermaid
 flowchart TD
-    CMD[php artisan echo:create-referent-token LYC-PILOTE] --> TOK[Jeton opaque affiché une seule fois]
+    CMD[php artisan declic:create-referent-token LYC-PILOTE] --> TOK[Jeton opaque affiché une seule fois]
     TOK --> LOGIN["/referent/login/"]
     LOGIN --> CHECK{Hash SHA-256 valide ?<br/>non expiré ? non révoqué ?<br/>référent actif ?}
     CHECK -- non --> REFUS[Connexion refusée]
@@ -203,7 +203,7 @@ Les détails techniques de chiffrement (empreintes, nonces, enveloppes) ne sont 
 
 ```sh
 cd backend
-php artisan echo:create-referent-token LYC-PILOTE
+php artisan declic:create-referent-token LYC-PILOTE
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 
-class EchoWaveMark extends StatelessWidget {
-  const EchoWaveMark({super.key, this.size = 76, this.color = EchoPalette.wave});
+class DeclicWaveMark extends StatelessWidget {
+  const DeclicWaveMark({super.key, this.size = 76, this.color = DeclicPalette.wave});
 
   final double size;
   final Color color;
@@ -14,14 +14,14 @@ class EchoWaveMark extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _EchoWavePainter(color: color),
+        painter: _DeclicWavePainter(color: color),
       ),
     );
   }
 }
 
-class _EchoWavePainter extends CustomPainter {
-  const _EchoWavePainter({required this.color});
+class _DeclicWavePainter extends CustomPainter {
+  const _DeclicWavePainter({required this.color});
 
   final Color color;
 
@@ -49,6 +49,6 @@ class _EchoWavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _EchoWavePainter oldDelegate) =>
+  bool shouldRepaint(covariant _DeclicWavePainter oldDelegate) =>
       oldDelegate.color != color;
 }

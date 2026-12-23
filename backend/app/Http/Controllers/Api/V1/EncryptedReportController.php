@@ -22,7 +22,7 @@ class EncryptedReportController
     public function store(StoreEncryptedReportRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $anonymousSchool = $request->attributes->get('echoAnonymousSchool');
+        $anonymousSchool = $request->attributes->get('declicAnonymousSchool');
 
         abort_unless(
             $anonymousSchool instanceof School && $anonymousSchool->id === $validated['school_id'],
@@ -44,7 +44,7 @@ class EncryptedReportController
         $report = DB::transaction(function () use ($request, $validated): EncryptedReport {
             $report = EncryptedReport::create([
                 ...$validated,
-                'anonymous_voice_key' => hash('sha256', $request->attributes->get('echoAnonymousSession')?->id.'|'.$validated['correlation_fingerprint']),
+                'anonymous_voice_key' => hash('sha256', $request->attributes->get('declicAnonymousSession')?->id.'|'.$validated['correlation_fingerprint']),
                 'status' => ReportStatus::Sealed,
                 'received_at' => now(),
             ]);

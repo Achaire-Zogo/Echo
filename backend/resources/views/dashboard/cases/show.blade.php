@@ -66,9 +66,9 @@
                         Collez votre clé personnelle de déchiffrement : les témoignages sont lus <strong>uniquement dans ce navigateur</strong>, sans envoi au serveur ni stockage. L’intégrité de chaque témoignage est revérifiée automatiquement.
                     </p>
                 </div>
-                <form id="echo-decrypt-form" class="flex min-w-0 flex-1 flex-wrap items-center gap-3 sm:flex-nowrap xl:max-w-xl" autocomplete="off">
-                    <label for="echo-private-key" class="sr-only">Clé personnelle de déchiffrement</label>
-                    <input id="echo-private-key" type="password" spellcheck="false" autocomplete="off"
+                <form id="declic-decrypt-form" class="flex min-w-0 flex-1 flex-wrap items-center gap-3 sm:flex-nowrap xl:max-w-xl" autocomplete="off">
+                    <label for="declic-private-key" class="sr-only">Clé personnelle de déchiffrement</label>
+                    <input id="declic-private-key" type="password" spellcheck="false" autocomplete="off"
                            placeholder="Votre clé personnelle — jamais transmise"
                            class="min-w-0 flex-1 border-abyss/20 bg-paper px-3 py-2 font-mono text-xs text-ink focus:border-lagoon focus:ring-lagoon" />
                     <button type="submit" class="bg-abyss px-4 py-2 text-sm font-bold text-foam transition hover:bg-lagoon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon">
@@ -76,7 +76,7 @@
                     </button>
                 </form>
             </div>
-            <p id="echo-decrypt-status" class="mt-3 hidden text-sm font-semibold" role="status"></p>
+            <p id="declic-decrypt-status" class="mt-3 hidden text-sm font-semibold" role="status"></p>
         </section>
 
         <div class="mt-10 grid gap-10 xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.7fr)]">
@@ -181,17 +181,17 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/echo-decryptor.js') }}"></script>
+    <script src="{{ asset('js/declic-decryptor.js') }}"></script>
     <script>
-        window.echoEnvelopes = @json($envelopes);
+        window.declicEnvelopes = @json($envelopes);
     </script>
     <script>
     (function () {
         'use strict';
-        const form = document.getElementById('echo-decrypt-form');
-        const keyInput = document.getElementById('echo-private-key');
-        const statusLine = document.getElementById('echo-decrypt-status');
-        if (!form || typeof EchoDecryptor === 'undefined') {
+        const form = document.getElementById('declic-decrypt-form');
+        const keyInput = document.getElementById('declic-private-key');
+        const statusLine = document.getElementById('declic-decrypt-status');
+        if (!form || typeof DeclicDecryptor === 'undefined') {
             return;
         }
 
@@ -272,13 +272,13 @@
 
             let decrypted = 0;
             let failures = 0;
-            for (const [reportId, envelope] of Object.entries(window.echoEnvelopes || {})) {
+            for (const [reportId, envelope] of Object.entries(window.declicEnvelopes || {})) {
                 const container = document.querySelector('[data-decrypted="' + reportId + '"]');
                 if (!container) {
                     continue;
                 }
                 try {
-                    const result = await EchoDecryptor.decryptReport(envelope, privateKey);
+                    const result = await DeclicDecryptor.decryptReport(envelope, privateKey);
                     container.classList.remove('hidden');
                     renderDecrypted(container, result);
                     decrypted += 1;

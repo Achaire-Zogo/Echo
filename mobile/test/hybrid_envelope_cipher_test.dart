@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:echo_mobile/core/models/echo_report.dart';
-import 'package:echo_mobile/core/models/report_attachment.dart';
-import 'package:echo_mobile/core/security/hybrid_envelope_cipher.dart';
+import 'package:declic_mobile/core/models/declic_report.dart';
+import 'package:declic_mobile/core/models/report_attachment.dart';
+import 'package:declic_mobile/core/security/hybrid_envelope_cipher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -114,7 +114,7 @@ Future<String> _decryptForRecipient({
   final wrappingKey = await hkdf.deriveKey(
     secretKey: sharedSecret,
     nonce: ephemeralPublicBytes,
-    info: utf8.encode('echo-key-wrap-v1|${wrappedKey.recipientKeyId}'),
+    info: utf8.encode('declic-key-wrap-v1|${wrappedKey.recipientKeyId}'),
   );
   final wrappingBox = SecretBox(
     base64Decode(wrappedDocument['ciphertext'] as String),
@@ -124,7 +124,7 @@ Future<String> _decryptForRecipient({
   final contentKeyBytes = await aes.decrypt(
     wrappingBox,
     secretKey: wrappingKey,
-    aad: utf8.encode('echo-report-key-wrap-v1'),
+    aad: utf8.encode('declic-report-key-wrap-v1'),
   );
   final envelope = _decodeJsonDocument(encrypted.encryptedPayload);
   final contentBox = SecretBox(
@@ -135,7 +135,7 @@ Future<String> _decryptForRecipient({
   final plaintextBytes = await aes.decrypt(
     contentBox,
     secretKey: SecretKey(contentKeyBytes),
-    aad: utf8.encode('echo-report-content-v1'),
+    aad: utf8.encode('declic-report-content-v1'),
   );
 
   return utf8.decode(plaintextBytes);

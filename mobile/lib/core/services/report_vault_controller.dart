@@ -3,9 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-import '../api/echo_api_client.dart';
+import '../api/declic_api_client.dart';
 import '../config/api_config.dart';
-import '../models/echo_report.dart';
+import '../models/declic_report.dart';
 import '../models/report_attachment.dart';
 import '../security/hybrid_envelope_cipher.dart';
 import '../security/prototype_envelope_cipher.dart';
@@ -16,11 +16,11 @@ class ReportVaultController extends ChangeNotifier {
   ReportVaultController({
     PrototypeEnvelopeCipher? cipher,
     HybridEnvelopeCipher? hybridCipher,
-    EchoApiClient? apiClient,
+    DeclicApiClient? apiClient,
     String? schoolId,
   }) : _cipher = cipher ?? PrototypeEnvelopeCipher(),
        _hybridCipher = hybridCipher ?? HybridEnvelopeCipher(),
-       _apiClient = apiClient ?? EchoApiClient(),
+       _apiClient = apiClient ?? DeclicApiClient(),
        _ownsApiClient = apiClient == null,
        _schoolId = schoolId ?? ApiConfig.schoolId;
 
@@ -28,10 +28,10 @@ class ReportVaultController extends ChangeNotifier {
 
   final PrototypeEnvelopeCipher _cipher;
   final HybridEnvelopeCipher _hybridCipher;
-  final EchoApiClient _apiClient;
+  final DeclicApiClient _apiClient;
   final bool _ownsApiClient;
   final String _schoolId;
-  final List<EchoReport> _reports = [];
+  final List<DeclicReport> _reports = [];
   final Set<String> _independentFingerprints = {};
 
   AnonymousSessionCredentials? _anonymousSession;
@@ -39,13 +39,13 @@ class ReportVaultController extends ChangeNotifier {
   bool _isSyncing = false;
   String? _lastSyncMessage;
 
-  List<EchoReport> get reports => List.unmodifiable(_reports);
+  List<DeclicReport> get reports => List.unmodifiable(_reports);
   bool get isOffline => _isOffline;
   bool get isSyncing => _isSyncing;
   bool get hasUsableAnonymousSession => _isSessionUsable(_anonymousSession);
   String? get lastSyncMessage => _lastSyncMessage;
 
-  int collectiveSignalCount(EchoReport report) {
+  int collectiveSignalCount(DeclicReport report) {
     if (!report.contributesToVault) {
       return 1;
     }
@@ -65,10 +65,10 @@ class ReportVaultController extends ChangeNotifier {
     return min(threshold, ownCount + simulatedCount);
   }
 
-  bool thresholdReached(EchoReport report) =>
+  bool thresholdReached(DeclicReport report) =>
       collectiveSignalCount(report) >= threshold;
 
-  EchoReport createReport({
+  DeclicReport createReport({
     required EngagementMode mode,
     required ReportUrgency urgency,
     required String targetAlias,
@@ -87,7 +87,7 @@ class ReportVaultController extends ChangeNotifier {
       attachments: attachments,
     );
 
-    final report = EchoReport(
+    final report = DeclicReport(
       id: createPrototypeUuid(),
       mode: mode,
       urgency: urgency,
@@ -114,7 +114,7 @@ class ReportVaultController extends ChangeNotifier {
     return report;
   }
 
-  void simulateIndependentVoices(EchoReport report) {
+  void simulateIndependentVoices(DeclicReport report) {
     _independentFingerprints.add(report.correlationFingerprint);
     notifyListeners();
   }
@@ -165,7 +165,7 @@ class ReportVaultController extends ChangeNotifier {
       final recipientKeys = await _apiClient.encryptionKeysForSchool(schoolId);
 
       if (recipientKeys.isEmpty) {
-        throw const EchoApiException(
+        throw const DeclicApiException(
           statusCode: 0,
           message: 'Aucune clé publique de référent n’est disponible.',
         );
@@ -223,7 +223,7 @@ class ReportVaultController extends ChangeNotifier {
           ? 'Aucun signalement n’attendait de synchronisation.'
           : '$synchronizedCount signalement(s) transmis sous forme chiffrée.';
       return true;
-    } on EchoApiException catch (error) {
+    } on DeclicApiException catch (error) {
       _lastSyncMessage = error.message;
       return false;
     } on ArgumentError {
@@ -258,7 +258,7 @@ class ReportVaultController extends ChangeNotifier {
     final submittedCode = enrollmentCode?.trim().toUpperCase() ?? '';
     if (submittedCode.isEmpty) {
       _anonymousSession = null;
-      throw const EchoApiException(
+      throw const DeclicApiException(
         statusCode: 0,
         message:
             'Saisissez le code d’inscription anonyme distribué hors ligne.',

@@ -1,5 +1,5 @@
-import 'package:echo_mobile/features/guidance/guidance_content.dart';
-import 'package:echo_mobile/features/guidance/guidance_screen.dart';
+import 'package:declic_mobile/features/guidance/guidance_content.dart';
+import 'package:declic_mobile/features/guidance/guidance_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

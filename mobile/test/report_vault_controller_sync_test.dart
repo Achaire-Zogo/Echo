@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:echo_mobile/core/api/echo_api_client.dart';
-import 'package:echo_mobile/core/models/echo_report.dart';
-import 'package:echo_mobile/core/services/report_vault_controller.dart';
-import 'package:echo_mobile/core/services/school_resolver.dart';
+import 'package:declic_mobile/core/api/declic_api_client.dart';
+import 'package:declic_mobile/core/models/declic_report.dart';
+import 'package:declic_mobile/core/services/report_vault_controller.dart';
+import 'package:declic_mobile/core/services/school_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -107,7 +107,7 @@ void main() {
       });
       final controller = ReportVaultController(
         schoolId: schoolId,
-        apiClient: EchoApiClientForTest.create(httpClient),
+        apiClient: DeclicApiClientForTest.create(httpClient),
       );
       addTearDown(controller.dispose);
       final report = controller.createReport(
@@ -120,7 +120,7 @@ void main() {
       controller.toggleConnectivity();
 
       final succeeded = await controller.synchronize(
-        enrollmentCode: 'echo-aaaa-bbbb-cccc-dddd-eeee',
+        enrollmentCode: 'declic-aaaa-bbbb-cccc-dddd-eeee',
       );
 
       expect(succeeded, isTrue);
@@ -178,7 +178,7 @@ void main() {
   test('synchronization requires an anonymous enrollment code', () async {
     final controller = ReportVaultController(
       schoolId: schoolId,
-      apiClient: EchoApiClientForTest.create(
+      apiClient: DeclicApiClientForTest.create(
         MockClient((request) async => http.Response('{}', 500)),
       ),
     );
@@ -199,7 +199,7 @@ void main() {
   });
 
   test(
-    'synchronization discovers the school automatically without ECHO_SCHOOL_ID',
+    'synchronization discovers the school automatically without DECLIC_SCHOOL_ID',
     () async {
       SchoolResolver.reset();
       addTearDown(SchoolResolver.reset);
@@ -280,7 +280,7 @@ void main() {
         return http.Response(jsonEncode({'message': 'unexpected'}), 404);
       });
       final controller = ReportVaultController(
-        apiClient: EchoApiClientForTest.create(httpClient),
+        apiClient: DeclicApiClientForTest.create(httpClient),
       );
       addTearDown(controller.dispose);
       final report = controller.createReport(
@@ -293,7 +293,7 @@ void main() {
       controller.toggleConnectivity();
 
       final succeeded = await controller.synchronize(
-        enrollmentCode: 'echo-aaaa-bbbb-cccc-dddd-eeee',
+        enrollmentCode: 'declic-aaaa-bbbb-cccc-dddd-eeee',
       );
 
       printOnFailure('sync message: ${controller.lastSyncMessage} paths=$requestedPaths');
@@ -309,9 +309,9 @@ void main() {
   );
 }
 
-class EchoApiClientForTest {
-  static EchoApiClient create(http.Client client) {
-    return EchoApiClient(
+class DeclicApiClientForTest {
+  static DeclicApiClient create(http.Client client) {
+    return DeclicApiClient(
       httpClient: client,
       baseUrl: 'https://api.example.test/api/v1',
     );

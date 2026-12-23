@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:echo_mobile/core/api/echo_api_client.dart';
-import 'package:echo_mobile/core/config/api_config.dart';
-import 'package:echo_mobile/core/models/echo_report.dart';
+import 'package:declic_mobile/core/api/declic_api_client.dart';
+import 'package:declic_mobile/core/config/api_config.dart';
+import 'package:declic_mobile/core/models/declic_report.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -35,7 +35,7 @@ void main() {
           201,
         );
       });
-      final api = EchoApiClient(
+      final api = DeclicApiClient(
         httpClient: httpClient,
         baseUrl: 'https://api.example.test/api/v1',
       );
@@ -63,7 +63,7 @@ void main() {
     'cover access registration and verification use the dedicated endpoints',
     () async {
       final paths = <String>[];
-      final api = EchoApiClient(
+      final api = DeclicApiClient(
         baseUrl: 'https://api.example.test/api/v1',
         httpClient: MockClient((request) async {
           paths.add(request.url.path);
@@ -109,7 +109,7 @@ void main() {
     () async {
       final paths = <String>[];
       final bodies = <Map<String, dynamic>>[];
-      final api = EchoApiClient(
+      final api = DeclicApiClient(
         baseUrl: 'https://api.example.test/api/v1',
         httpClient: MockClient((request) async {
           paths.add(request.url.path);
@@ -198,7 +198,7 @@ void main() {
           201,
         );
       });
-      final api = EchoApiClient(
+      final api = DeclicApiClient(
         httpClient: httpClient,
         baseUrl: 'https://api.example.test/api/v1',
       );
@@ -253,7 +253,7 @@ void main() {
   test(
     'encryption keys are read from the resource collection envelope',
     () async {
-      final api = EchoApiClient(
+      final api = DeclicApiClient(
         baseUrl: 'https://api.example.test/api/v1',
         httpClient: MockClient((request) async {
           return http.Response(
@@ -288,7 +288,7 @@ void main() {
     'evidence submission posts encrypted metadata to the report endpoint',
     () async {
       late http.Request capturedRequest;
-      final api = EchoApiClient(
+      final api = DeclicApiClient(
         baseUrl: 'https://api.example.test/api/v1',
         httpClient: MockClient((request) async {
           capturedRequest = request;
@@ -344,9 +344,9 @@ void main() {
   );
 
   test(
-    'API errors expose the server message without echoing the raw body',
+    'API errors expose the server message without declicing the raw body',
     () async {
-      final api = EchoApiClient(
+      final api = DeclicApiClient(
         baseUrl: 'https://api.example.test/api/v1',
         httpClient: MockClient((request) async {
           return http.Response.bytes(
@@ -367,7 +367,7 @@ void main() {
           enrollmentCode: 'code-secret-de-test',
         ),
         throwsA(
-          isA<EchoApiException>()
+          isA<DeclicApiException>()
               .having((error) => error.statusCode, 'statusCode', 410)
               .having(
                 (error) => error.message,

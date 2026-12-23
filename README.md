@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="mobile/assets/logo/echo_logo.png" alt="Logo Écho" width="128" />
+  <img src="mobile/assets/logo/declic_logo.png" alt="Logo Déclic" width="128" />
 </p>
 
-<h1 align="center">Écho</h1>
+<h1 align="center">Déclic</h1>
 
 <p align="center">
   <strong>Parler sans être exposé. Être cru sans être seul.</strong><br/>
@@ -11,17 +11,17 @@
 
 ---
 
-## Pourquoi Écho ?
+## Pourquoi Déclic ?
 
 Dans beaucoup de situations de harcèlement, la victime ne manque pas seulement d’un formulaire : elle craint les représailles, le téléphone peut être inspecté, le réseau est instable et l’autorité locale n’est pas toujours perçue comme neutre.
 
-Écho répond à ces contraintes avec trois idées complémentaires :
+Déclic répond à ces contraintes avec trois idées complémentaires :
 
 1. **Camouflage crédible** — l’application s’ouvre comme un agenda scolaire utilisable, pas comme un faux écran décoratif.
 2. **Serveur aveugle** — les témoignages sont chiffrés sur le téléphone avant l’envoi ; Laravel ne lit pas les récits.
 3. **Voix collectives** — plusieurs signalements indépendants visant une même situation peuvent atteindre un seuil et déclencher l’examen sans exiger qu’une victime se dévoile immédiatement.
 
-> Écho est un prototype technique sérieux, pas encore un produit prêt pour un déploiement réel auprès de mineurs. Les limites sont explicitement listées plus bas.
+> Déclic est un prototype technique sérieux, pas encore un produit prêt pour un déploiement réel auprès de mineurs. Les limites sont explicitement listées plus bas.
 
 ## Aperçu visuel
 
@@ -57,7 +57,7 @@ flowchart LR
     C -->|Bouton +| D[Formulaire ordinaire]
     D -->|Titre normal| E[Élément d'agenda enregistré]
     D -->|Titre = code PIN| F[Vérification backend]
-    F -->|Code reconnu| G[Espace sécurisé Écho]
+    F -->|Code reconnu| G[Espace sécurisé Déclic]
     F -->|Code refusé| H[Comportement discret / agenda]
 ```
 
@@ -170,7 +170,7 @@ sequenceDiagram
     A->>E: Distribue séparément le code anonyme<br/>par un canal physique contrôlé
 ```
 
-Dans le prototype actuel, `php artisan echo:create-referent-key LYC-PILOTE` génère une vraie paire X25519 : la clé publique est enregistrée, la clé privée affichée une seule fois puis oubliée du serveur. Le mobile chiffre automatiquement pour toutes les clés publiques actives. Limite connue : la paire est générée sur le serveur — un pilote réel devra la générer sur l’appareil du référent.
+Dans le prototype actuel, `php artisan declic:create-referent-key LYC-PILOTE` génère une vraie paire X25519 : la clé publique est enregistrée, la clé privée affichée une seule fois puis oubliée du serveur. Le mobile chiffre automatiquement pour toutes les clés publiques actives. Limite connue : la paire est générée sur le serveur — un pilote réel devra la générer sur l’appareil du référent.
 
 ### Comment le déchiffrement doit se passer
 
@@ -217,7 +217,7 @@ Le conseiller d’orientation suit l’état opérationnel du dossier et lit les
 
 ### Mobile Flutter
 
-- splash screen animé avec le logo Écho ;
+- splash screen animé avec le logo Déclic ;
 - application visible sous le nom **Agenda scolaire** ;
 - icône de lanceur neutre, différente du logo interne ;
 - agenda vide au départ puis réellement utilisable ;
@@ -278,9 +278,9 @@ L’adresse e-mail de récupération est **facultative** et doit être présent�
 ## Structure du dépôt
 
 ```text
-Echo/
+Declic/
 ├── mobile/                 # Application Flutter native
-│   ├── assets/logo/        # Logo Écho
+│   ├── assets/logo/        # Logo Déclic
 │   └── lib/
 │       ├── core/           # API, chiffrement, modèles, médias
 │       └── features/       # agenda, espace sécurisé, signalement, réglages
@@ -308,14 +308,14 @@ php artisan serve --host=127.0.0.1 --port=8000
 Créer un code d’inscription anonyme :
 
 ```sh
-php artisan echo:create-enrollment-code LYC-PILOTE --uses=5
+php artisan declic:create-enrollment-code LYC-PILOTE --uses=5
 ```
 
 Créer un jeton référent :
 
 ```sh
-php artisan echo:create-referent-key LYC-PILOTE --revoke-others
-php artisan echo:create-referent-token LYC-PILOTE
+php artisan declic:create-referent-key LYC-PILOTE --revoke-others
+php artisan declic:create-referent-token LYC-PILOTE
 ```
 
 La première commande affiche la **clé privée du conseiller d’orientation** une seule fois : elle sert à lire les témoignages dans le navigateur et n’est pas conservée par le serveur. La seconde crée le jeton de connexion au tableau de vigilance, disponible sur :
@@ -331,10 +331,10 @@ adb reverse tcp:8000 tcp:8000
 
 cd mobile
 fvm flutter run \
-  --dart-define=ECHO_API_BASE_URL=http://127.0.0.1:8000/api/v1
+  --dart-define=DECLIC_API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
-L’établissement est découvert automatiquement : le mobile interroge `GET /api/v1/schools` et adopte l’unique établissement actif. `--dart-define=ECHO_SCHOOL_ID=<uuid>` ne reste nécessaire que si le serveur héberge **plusieurs** établissements.
+L’établissement est découvert automatiquement : le mobile interroge `GET /api/v1/schools` et adopte l’unique établissement actif. `--dart-define=DECLIC_SCHOOL_ID=<uuid>` ne reste nécessaire que si le serveur héberge **plusieurs** établissements.
 
 ### 3. Mobile sur émulateur Android
 
@@ -418,7 +418,7 @@ Priorité haute :
 
 ## Positionnement honnête
 
-Écho ne promet pas l’invisibilité absolue. Le camouflage réduit le risque d’une inspection superficielle, le chiffrement réduit l’exposition du contenu, et le coffre collectif réduit la solitude de la victime. Aucun de ces mécanismes ne supprime le risque humain, juridique ou technique. C’est précisément pour cela que les limites sont documentées dans le dépôt.
+Déclic ne promet pas l’invisibilité absolue. Le camouflage réduit le risque d’une inspection superficielle, le chiffrement réduit l’exposition du contenu, et le coffre collectif réduit la solitude de la victime. Aucun de ces mécanismes ne supprime le risque humain, juridique ou technique. C’est précisément pour cela que les limites sont documentées dans le dépôt.
 
 
 

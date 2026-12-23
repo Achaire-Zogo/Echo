@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:echo_mobile/core/models/echo_report.dart';
-import 'package:echo_mobile/core/security/hybrid_envelope_cipher.dart';
+import 'package:declic_mobile/core/models/declic_report.dart';
+import 'package:declic_mobile/core/security/hybrid_envelope_cipher.dart';
 
 /// Produit une enveloppe réelle chiffrée pour la clé publique v2 du référent
 /// seedé, afin de vérifier le déchiffrement navigateur de bout en bout.
-Future<void> main() async {
-  const recipientKeyId = '01a2a2db-857d-799d-9222-f2ecba6d834a';
-  const recipientPublicKey = 'D/eYyO6GQ609MAazIgY2wfFdopNbXHc2VTWfBUpwukk=';
+Future<void> main(List<String> args) async {
+  final recipientKeyId = args[0];
+  final recipientPublicKey = args[1];
 
   final cipher = HybridEnvelopeCipher();
   final encrypted = await cipher.encryptReport(
@@ -19,7 +19,7 @@ Future<void> main() async {
     mode: EngagementMode.report,
     urgency: ReportUrgency.serious,
     createdAt: DateTime.utc(2026, 12, 23, 15, 42),
-    recipients: const [
+    recipients: [
       EncryptionRecipientPublicKey(
         recipientKeyId: recipientKeyId,
         publicKeyBase64: recipientPublicKey,
@@ -28,7 +28,7 @@ Future<void> main() async {
     ],
   );
 
-  File('/tmp/echo-demo-envelope.json').writeAsStringSync(jsonEncode({
+  File('/tmp/declic-demo-envelope.json').writeAsStringSync(jsonEncode({
     'encrypted_payload': encrypted.encryptedPayload,
     'payload_nonce': encrypted.payloadNonce,
     'wrapped_keys': encrypted.wrappedKeys

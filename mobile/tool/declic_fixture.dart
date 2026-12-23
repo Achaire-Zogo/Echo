@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:echo_mobile/core/models/echo_report.dart';
-import 'package:echo_mobile/core/security/hybrid_envelope_cipher.dart';
+import 'package:declic_mobile/core/models/declic_report.dart';
+import 'package:declic_mobile/core/security/hybrid_envelope_cipher.dart';
 
 /// Génère une enveloppe réelle avec le code de production mobile, pour
 /// valider que le déchiffrement JavaScript du dashboard la lit correctement.
@@ -49,6 +49,6 @@ Future<void> main() async {
     'expected_narrative': 'Mon professeur me fait du chantage pour mon examen.',
   };
 
-  File('/tmp/echo-fixture.json').writeAsStringSync(jsonEncode(fixture));
+  File('/tmp/declic-fixture.json').writeAsStringSync(jsonEncode(fixture));
   stdout.writeln('fixture written');
 }

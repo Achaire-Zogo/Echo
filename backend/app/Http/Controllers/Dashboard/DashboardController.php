@@ -22,8 +22,8 @@ class DashboardController
 
     public function index(Request $request): View
     {
-        $school = $request->attributes->get('echoSchool');
-        $referent = $request->attributes->get('echoReferent');
+        $school = $request->attributes->get('declicSchool');
+        $referent = $request->attributes->get('declicReferent');
         abort_unless($school instanceof School, 403);
 
         $caseFiles = CaseFile::query()

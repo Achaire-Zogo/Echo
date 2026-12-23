@@ -1,8 +1,8 @@
-# Écho — Dossier technique complet
+# Déclic — Dossier technique complet
 
 ## 1. Vision produit
 
-**Écho** est une application mobile de signalement du harcèlement scolaire conçue pour une victime mineure pouvant être surveillée, isolée ou privée de connexion stable.
+**Déclic** est une application mobile de signalement du harcèlement scolaire conçue pour une victime mineure pouvant être surveillée, isolée ou privée de connexion stable.
 
 Le produit ne cherche pas seulement à transmettre un message. Il doit permettre à un élève de :
 
@@ -299,7 +299,7 @@ Le SMS ne transporte pas le signalement. Il peut seulement signaler qu'un dossie
 Exemple neutre :
 
 ```text
-ECHO-READY: 7F3A-91
+DECLIC-READY: 7F3A-91
 ```
 
 Ce message ne doit révéler ni victime, ni cible, ni faits.
@@ -586,7 +586,7 @@ Contraintes locales à traiter dès le départ :
 
 ## 24. Conclusion
 
-Écho peut se distinguer si le projet assume une architecture de **serveur aveugle**, une expérience pensée pour un téléphone contrôlé et une gouvernance indépendante. Le cœur n'est pas le chiffrement seul : c'est la transformation de témoignages isolés en signal collectif sans exposer prématurément les victimes.
+Déclic peut se distinguer si le projet assume une architecture de **serveur aveugle**, une expérience pensée pour un téléphone contrôlé et une gouvernance indépendante. Le cœur n'est pas le chiffrement seul : c'est la transformation de témoignages isolés en signal collectif sans exposer prématurément les victimes.
 
 
 ## 25. État de la première base technique
@@ -595,7 +595,7 @@ Contraintes locales à traiter dès le départ :
 
 - structure Flutter native avec écran leurre, sortie rapide, trois niveaux d'engagement, coffre local en mémoire et écran des limites ;
 - version Flutter épinglée par FVM ;
-- client API Flutter configuré par `ECHO_API_BASE_URL` et `ECHO_SCHOOL_ID` ;
+- client API Flutter configuré par `DECLIC_API_BASE_URL` et `DECLIC_SCHOOL_ID` ;
 - échange du code d'inscription contre une session anonyme depuis l'application ;
 - chiffrement côté téléphone du contenu en AES-256-GCM et enveloppe de la clé de contenu par X25519/HKDF avant envoi ;
 - API Laravel versionnée sous `/api/v1` ;

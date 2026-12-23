@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 
 class SafetyScreen extends StatelessWidget {
   const SafetyScreen({super.key});
@@ -41,7 +41,7 @@ class SafetyScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: EchoPalette.deepWater,
+              color: DeclicPalette.deepWater,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Text(
@@ -73,10 +73,10 @@ class _SafetyBlock extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: EchoPalette.waveSoft,
+              color: DeclicPalette.waveSoft,
               borderRadius: BorderRadius.circular(15),
             ),
-            child: Icon(icon, color: EchoPalette.wave),
+            child: Icon(icon, color: DeclicPalette.wave),
           ),
           const SizedBox(width: 14),
           Expanded(

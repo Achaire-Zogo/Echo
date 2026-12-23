@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
-import '../models/echo_report.dart';
+import '../models/declic_report.dart';
 import '../models/report_attachment.dart';
 
 class PrototypeEnvelopeCipher {
   static const prototypeScheme = 'prototype-base64-opaque-envelope';
-  static const _demoCorrelationKey = 'echo-demo-school-correlation-key';
+  static const _demoCorrelationKey = 'declic-demo-school-correlation-key';
 
   SealedEnvelope sealReport({
     required String narrative,

@@ -12,7 +12,7 @@ class EnrollmentExchangeTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const ENROLLMENT_CODE = 'ECHO-TEST-VALID-CODE';
+    private const ENROLLMENT_CODE = 'DECLIC-TEST-VALID-CODE';
 
     public function test_valid_enrollment_code_issues_an_opaque_anonymous_token(): void
     {
@@ -69,7 +69,7 @@ class EnrollmentExchangeTest extends TestCase
 
         $response = $this->postJson('/api/v1/enrollment/exchange', [
             'school_id' => $school->id,
-            'enrollment_code' => 'ECHO-INVALID-CODE',
+            'enrollment_code' => 'DECLIC-INVALID-CODE',
         ]);
 
         $response->assertGone()

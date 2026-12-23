@@ -4,7 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/api/echo_api_client.dart';
+import '../../core/api/declic_api_client.dart';
 import '../../core/config/api_config.dart';
 import '../../core/security/prototype_id_generator.dart';
 import '../../core/services/school_resolver.dart';
@@ -13,19 +13,19 @@ import 'agenda_entry.dart';
 enum CoverAccessVerificationResult { verified, refused, unavailable }
 
 class CoverAccessController extends ChangeNotifier {
-  CoverAccessController({EchoApiClient? apiClient, String? schoolId})
-    : _apiClient = apiClient ?? EchoApiClient(),
+  CoverAccessController({DeclicApiClient? apiClient, String? schoolId})
+    : _apiClient = apiClient ?? DeclicApiClient(),
       _ownsApiClient = apiClient == null,
       _schoolId = schoolId ?? ApiConfig.schoolId;
 
-  static const _installationIdKey = 'echo.cover.installation_id';
-  static const _accessCodeHashKey = 'echo.cover.access_code_hash';
-  static const _agendaEntriesKey = 'echo.cover.agenda_entries';
-  static const _serverVerifiedAtKey = 'echo.cover.server_verified_at';
+  static const _installationIdKey = 'declic.cover.installation_id';
+  static const _accessCodeHashKey = 'declic.cover.access_code_hash';
+  static const _agendaEntriesKey = 'declic.cover.agenda_entries';
+  static const _serverVerifiedAtKey = 'declic.cover.server_verified_at';
   static const _recoveryEmailConfiguredKey =
-      'echo.cover.recovery_email_configured';
+      'declic.cover.recovery_email_configured';
 
-  final EchoApiClient _apiClient;
+  final DeclicApiClient _apiClient;
   final bool _ownsApiClient;
   final String _schoolId;
   SharedPreferences? _preferences;
@@ -105,7 +105,7 @@ class CoverAccessController extends ChangeNotifier {
       return verified
           ? CoverAccessVerificationResult.verified
           : CoverAccessVerificationResult.refused;
-    } on EchoApiException {
+    } on DeclicApiException {
       final hasVerifiedBefore =
           _preferences?.getString(_serverVerifiedAtKey) != null;
       return hasVerifiedBefore
@@ -120,7 +120,7 @@ class CoverAccessController extends ChangeNotifier {
   }) async {
     final verified = await verifyAccessCode(currentAccessCode);
     if (verified != CoverAccessVerificationResult.verified) {
-      throw const EchoApiException(
+      throw const DeclicApiException(
         statusCode: 0,
         message: 'Le code actuel n’a pas été reconnu.',
       );
@@ -166,7 +166,7 @@ class CoverAccessController extends ChangeNotifier {
       newAccessCode: newAccessCode.trim().toUpperCase(),
     );
     if (!reset) {
-      throw const EchoApiException(
+      throw const DeclicApiException(
         statusCode: 0,
         message: 'La réinitialisation a été refusée.',
       );

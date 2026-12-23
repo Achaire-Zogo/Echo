@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/echo_theme.dart';
+import '../../core/theme/declic_theme.dart';
 
 class AnimatedSplashScreen extends StatefulWidget {
   const AnimatedSplashScreen({super.key, required this.onComplete});
@@ -54,7 +54,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: EchoPalette.deepWater,
+      backgroundColor: DeclicPalette.deepWater,
       body: Center(
         child: AnimatedBuilder(
           animation: _controller,
@@ -73,7 +73,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                         borderRadius: BorderRadius.circular(30),
                         boxShadow: [
                           BoxShadow(
-                            color: EchoPalette.wave.withValues(alpha: .22),
+                            color: DeclicPalette.wave.withValues(alpha: .22),
                             blurRadius: 34,
                             spreadRadius: 4,
                           ),
@@ -81,7 +81,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(30),
-                        child: Image.asset('assets/logo/echo_logo.png'),
+                        child: Image.asset('assets/logo/declic_logo.png'),
                       ),
                     ),
                   ),
@@ -107,7 +107,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                     child: Container(
                       width: 132 * _waveWidth.value,
                       decoration: BoxDecoration(
-                        color: EchoPalette.gold,
+                        color: DeclicPalette.gold,
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
