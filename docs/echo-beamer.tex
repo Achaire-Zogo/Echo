@@ -1,0 +1,280 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[default]{lato}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shadows.blur,calc,shapes.misc}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+
+
+% Palette Écho
+\definecolor{abyss}{HTML}{102A43}
+\definecolor{deepwater}{HTML}{153E5C}
+\definecolor{lagoon}{HTML}{247C7C}
+\definecolor{wave}{HTML}{3AA6A6}
+\definecolor{foam}{HTML}{EAF5F2}
+\definecolor{paper}{HTML}{F7F3EA}
+\definecolor{gold}{HTML}{D8A23A}
+\definecolor{ink}{HTML}{17252E}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{danger}{HTML}{B4534B}
+
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{structure}{fg=lagoon}
+\setbeamercolor{frametitle}{fg=abyss,bg=paper}
+\setbeamercolor{footline}{fg=muted,bg=paper}
+\setbeamercolor{alerted text}{fg=danger}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\textcolor{lagoon}{\small\raisebox{.15em}{\rule{.55em}{.12em}}}}
+\setbeamertemplate{itemize subitem}{\textcolor{gold}{\small\raisebox{.15em}{\rule{.4em}{.1em}}}}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.42cm}%
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vspace*{.08cm}\textcolor{lagoon}{\rule{1.45cm}{.16cm}}\par\vspace*{.18cm}%
+}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{footline}{%
+  \hbox{\hspace{.8cm}\textcolor{muted}{\scriptsize Écho — voix protégées}\hfill%
+  \textcolor{muted}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{.8cm}}%
+  \vspace{.18cm}%
+}
+
+\newcommand{\punch}[1]{{\color{deepwater}\bfseries\large #1}}
+\newcommand{\kicker}[1]{{\color{lagoon}\bfseries\small\MakeUppercase{#1}}}
+\newcommand{\card}[3]{%
+  \begin{tikzpicture}
+    \node[fill=white,blur shadow={shadow blur steps=4},rounded corners=5pt,inner sep=9pt,text width=#1] {
+      {\color{lagoon}\bfseries\small #2}\par\vspace{2pt}#3
+    };
+  \end{tikzpicture}%
+}
+\newcommand{\schembox}[4]{%
+  \node[draw=#3,line width=.7pt,fill=#4,rounded corners=4pt,minimum width=#1,minimum height=.72cm,align=center,font=\scriptsize] (#2)%
+}
+\newcommand{\arrowflow}[2]{\draw[-{Stealth[length=2.2mm]},line width=.75pt,lagoon] (#1) -- (#2);}
+
+\title{Écho}
+\subtitle{Parler sans être exposé. Être cru sans être seul.}
+\author{Prototype de signalement protégé du harcèlement scolaire}
+\date{}
+
+\begin{document}
+
+% 1 — Ouverture narrative
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[deepwater] (current page.south west) rectangle (current page.north east);
+    \draw[wave,opacity=.22,line width=1.5pt] ($(current page.east)+(-2.1,1.2)$) circle (2.0cm);
+    \draw[wave,opacity=.18,line width=1.2pt] ($(current page.east)+(-2.1,1.2)$) circle (3.0cm);
+    \draw[gold,opacity=.35,line width=1.1pt] ($(current page.east)+(-2.1,1.2)$) circle (4.1cm);
+    \node[opacity=.065,text=white,font=\fontsize{88}{88}\selectfont\bfseries] at ($(current page.center)+(3.1,1.7)$) {ÉCHO};
+    \node[anchor=north west] at ($(current page.north west)+(.72,-.62)$) {\includegraphics[width=1.18cm]{../mobile/assets/logo/echo_logo.png}};
+    \node[anchor=west,text=white,font=\huge\bfseries,align=left] at ($(current page.west)+(.9,.95)$) {Écho};
+    \node[anchor=west,text=foam,font=\large,align=left] at ($(current page.west)+(.94,.05)$) {Parler sans être exposé.\\[1mm]Être cru sans être seul.};
+    \node[anchor=south west,text=gold,font=\small\itshape,align=left,text width=8.2cm] at ($(current page.south west)+(.9,.75)$) {À 15h42, Lucy ouvre ce qui ressemble à un simple agenda scolaire…};
+    \node[anchor=south east,text=foam!70!white,font=\scriptsize,align=right,text width=5cm] at ($(current page.south east)+(-.8,.55)$) {Prototype mobile + backend aveugle\\Harcèlement scolaire};
+  \end{tikzpicture}
+\end{frame}
+
+% 2 — Histoire de Lucy : le problème
+\begin{frame}{Lucy, 15 ans. Le danger n’est pas seulement dans la cour.}
+  \vspace{.15cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.58\textwidth}
+      \kicker{Son après-midi}
+      \vspace{.14cm}
+      \small
+      \begin{itemize}
+        \item Les messages moqueurs continuent après la sortie des classes.
+        \item Son téléphone est parfois inspecté à la maison ou par des camarades.
+        \item Elle craint que la plainte la désigne comme « celle qui a parlé ».
+        \item Le réseau est instable ; l’adulte de confiance n’est pas toujours joignable.
+      \end{itemize}
+      \vspace{.22cm}
+      {\color{deepwater}\bfseries\normalsize Le vrai obstacle : la peur d’être identifiée.}
+    \end{column}
+    \begin{column}{.37\textwidth}
+      \begin{tikzpicture}
+        \node[fill=deepwater,rounded corners=7pt,text=white,inner sep=13pt,text width=.88\linewidth,align=left] {
+          {\color{gold}\bfseries\small CE QUE LUCY SE DIT}\par\vspace{7pt}
+          {\large\itshape « Si je signale, ils sauront que c’est moi. »}\par\vspace{8pt}
+          {\color{foam!78!white}\small Alors elle attend. Et le silence continue de travailler contre elle.}
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 3 — Camouflage et parcours mobile
+\begin{frame}{Le camouflage qui travaille pour Lucy}
+  \vspace{-.05cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.62\textwidth}
+      \begin{center}
+      \begin{tabular}{ccc}
+        \includegraphics[height=.40\textheight]{screenshots/agenda-empty.jpg} &
+        \includegraphics[height=.40\textheight]{screenshots/agenda-form.jpg} &
+        \includegraphics[height=.40\textheight]{screenshots/secure-home.jpg}\\[-1mm]
+        {\scriptsize agenda ordinaire} & {\scriptsize geste crédible} & {\scriptsize espace protégé}
+      \end{tabular}
+      \end{center}
+    \end{column}
+    \begin{column}{.34\textwidth}
+      \kicker{Le déclic}
+      \vspace{.14cm}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item L’application s’ouvre comme un agenda vide, réellement utilisable.
+        \item Lucy configure un PIN discret.
+        \item Elle le saisit comme titre d’un élément d’agenda.
+        \item Le backend vérifie le code ; l’espace sécurisé apparaît.
+      \end{itemize}
+      \vspace{.12cm}
+      {\color{deepwater}\bfseries\normalsize Un camouflage utile, pas décoratif.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 4 — Trois niveaux et coffre collectif
+\begin{frame}{Lucy choisit son niveau d’engagement — pas son exposition}
+  \vspace{.05cm}
+  \begin{columns}[T]
+    \begin{column}{.31\textwidth}
+      \card{.86\linewidth}{1. Parler}{Écrire librement, sans envoyer. Le récit existe d’abord pour elle.}
+    \end{column}
+    \begin{column}{.31\textwidth}
+      \card{.86\linewidth}{2. Documenter}{Conserver des éléments datés et leurs empreintes avant de décider.}
+    \end{column}
+    \begin{column}{.31\textwidth}
+      \card{.86\linewidth}{3. Signaler}{Transmettre seulement une enveloppe chiffrée au destinataire choisi.}
+    \end{column}
+  \end{columns}
+
+  \vspace{.55cm}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \schembox{2.7cm}{v1}{wave}{white} {voix 1\\verrouillée};
+    \schembox{2.7cm}{v2}{wave}{white} [right=.52cm of v1] {voix 2\\verrouillée};
+    \schembox{2.7cm}{v3}{gold}{white} [right=.52cm of v2] {voix 3\\seuil atteint};
+    \schembox{3.35cm}{case}{lagoon}{foam} [right=.72cm of v3] {dossier ouvert\\sans nom public};
+    \arrowflow{v1}{v2}
+    \arrowflow{v2}{v3}
+    \arrowflow{v3}{case}
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{.25cm}
+  \centering\punch{Écho transforme des murmures isolés en signal collectif.}
+\end{frame}
+
+% 5 — Schéma cryptographique
+\begin{frame}{Schéma — le serveur transporte, il ne lit pas}
+  \vspace{-.05cm}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \schembox{2.45cm}{story}{lagoon}{white} at (0,0) {récit de Lucy\\+ métadonnées};
+    \schembox{2.35cm}{cek}{wave}{white} at (3.05,0) {clé AES-256\\unique};
+    \schembox{2.5cm}{cipher}{deepwater}{foam} at (6.2,0) {contenu chiffré\\AES-256-GCM};
+    \schembox{2.65cm}{server}{muted}{white} at (9.55,0) {backend aveugle\\coffre + audit};
+
+    \schembox{2.65cm}{keys}{lagoon}{white} at (0,-2.0) {clés publiques X25519\\du référent};
+    \schembox{2.65cm}{wrap}{gold}{white} at (3.35,-2.0) {clé de contenu\\enveloppée};
+    \schembox{2.65cm}{hash}{wave}{white} at (6.7,-2.0) {empreinte\\SHA-256};
+    \schembox{2.65cm}{local}{deepwater}{foam} at (9.55,-2.0) {outil local référent\\déchiffrement futur};
+
+    \arrowflow{story}{cek}
+    \arrowflow{cek}{cipher}
+    \arrowflow{cipher}{server}
+    \arrowflow{keys}{wrap}
+    \arrowflow{wrap}{server}
+    \arrowflow{hash}{server}
+    \draw[-{Stealth[length=2.2mm]},line width=.8pt,gold] (server) -- (local);
+    \draw[-{Stealth[length=2.2mm]},line width=.7pt,muted,dashed] (cek.south) -- ++(0,-.55) -| (wrap.north);
+    \node[font=\scriptsize,text=muted,align=center] at (4.8,-3.0) {Le serveur stocke l’enveloppe, les clés enveloppées et l’empreinte — jamais le texte ni la clé privée.};
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{.22cm}
+  \begin{columns}[T]
+    \begin{column}{.49\textwidth}
+      \kicker{À l’envoi}
+      \par\vspace{1mm}\footnotesize
+      \texttt{X25519} éphémère + clé publique référent ; \texttt{HKDF-SHA256} dérive la clé d’enveloppe.
+    \end{column}
+    \begin{column}{.49\textwidth}
+      \kicker{À la lecture}
+      \par\vspace{1mm}\footnotesize
+      Le référent recalcule le secret partagé, récupère la clé AES, déchiffre et vérifie \texttt{SHA-256}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 6 — Schéma clés et suivi
+\begin{frame}{Schéma — clés distribuées, dossier suivi sans exposer Lucy}
+  \vspace{-.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \kicker{Génération et partage}
+      \vspace{.18cm}
+      \begin{tikzpicture}[x=1cm,y=1cm,node distance=.25cm]
+        \schembox{3.95cm}{rkey}{lagoon}{white} {1. Référent : paire X25519 locale};
+        \schembox{3.95cm}{private}{danger}{white} [below=of rkey] {2. Clé privée conservée\\chez le référent};
+        \schembox{3.95cm}{pub}{wave}{white} [below=of private] {3. Clé publique publiée\\version + validité};
+        \schembox{3.95cm}{phone}{deepwater}{foam} [below=of pub] {4. Élèves : clés publiques\\+ code anonyme hors ligne};
+        \arrowflow{rkey}{private}
+        \arrowflow{private}{pub}
+        \arrowflow{pub}{phone}
+      \end{tikzpicture}
+      \par\vspace{.1cm}\small\color{muted}Les élèves ne reçoivent jamais de clé privée.
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \kicker{Suivi du dossier}
+      \vspace{.18cm}
+      \begin{tikzpicture}[x=1cm,y=1cm,node distance=.25cm]
+        \schembox{3.9cm}{token}{gold}{white} {jeton opaque\\haché côté serveur};
+        \schembox{3.9cm}{dash}{lagoon}{white} [below=of token] {dashboard isolé\\par établissement};
+        \schembox{3.9cm}{track}{wave}{white} [below=of dash] {voix, urgence, statut,\\dates, engagements, pièces};
+        \schembox{3.9cm}{act}{deepwater}{foam} [below=of track] {statuts : lecture, prise en charge,\\escalade, clôture};
+        \schembox{3.9cm}{audit}{muted}{white} [below=of act] {chaque consultation\\audit chaîné SHA-256};
+        \arrowflow{token}{dash}
+        \arrowflow{dash}{track}
+        \arrowflow{track}{act}
+        \arrowflow{act}{audit}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 7 — Résolution et appel à action
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[abyss] (current page.south west) rectangle (current page.north east);
+    \node[anchor=north west,text=foam,font=\Large\bfseries] at ($(current page.north west)+(.85,-.68)$) {Le soir même, Lucy n’est plus seule.};
+    \node[anchor=north west,text=foam!88!white,font=\large,align=left,text width=12.8cm] at ($(current page.north west)+(.88,-1.55)$) {Elle n’a pas eu besoin de se dévoiler pour commencer à être protégée.};
+
+    \node[anchor=north west,text=white,align=left,text width=6.7cm,font=\small] at ($(current page.north west)+(1.0,-2.65)$) {
+      {\color{gold}\bfseries Écho change trois choses}\par\vspace{4pt}
+      {\large\bfseries 1.} Elle écrit sans exposition immédiate.\par\vspace{3pt}
+      {\large\bfseries 2.} Le serveur transporte sans lire.\par\vspace{3pt}
+      {\large\bfseries 3.} Plusieurs voix peuvent ouvrir un dossier.
+    };
+
+    \node[anchor=north east,text=foam,align=left,text width=6.2cm,font=\small] at ($(current page.north east)+(-1.0,-2.65)$) {
+      {\color{wave}\bfseries\large Une solution à finir avec rigueur}\par\vspace{7pt}
+      Prototype : camouflage, coffre, API, dashboard, enveloppe hybride.\par\vspace{5pt}
+      Suite : clés réelles, déchiffrement local, audit cryptographique, pilote encadré.
+    };
+
+    \node[anchor=south,text=white,font=\Large\bfseries,align=center] at ($(current page.south)+(0,.42)$) {Transformer des murmures isolés\\en signal collectif.};
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}
