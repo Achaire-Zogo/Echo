@@ -226,6 +226,7 @@ Le conseiller d’orientation suit l’état opérationnel du dossier et lit les
 - ouverture sécurisée en saisissant uniquement le PIN comme titre d’un nouvel élément ;
 - sortie rapide vers l’agenda ;
 - trois niveaux : Parler, Documenter, Signaler ;
+- centre de conseils adapté à la situation (danger immédiat, chantage d'un adulte, cyberharcèlement, exclusion, témoin, téléphone contrôlé) avec les numéros d'urgence et la marche à suivre après un signalement ;
 - capture/import audio, vidéo et image ;
 - calcul d’empreintes SHA-256 des pièces jointes ;
 - changement de PIN ;

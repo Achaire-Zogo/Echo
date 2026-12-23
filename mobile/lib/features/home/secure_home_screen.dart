@@ -6,6 +6,7 @@ import '../cover/cover_access_controller.dart';
 import '../../core/theme/echo_theme.dart';
 import '../report/report_composer_screen.dart';
 import '../settings/cover_security_settings_screen.dart';
+import '../guidance/guidance_screen.dart';
 import '../safety/safety_screen.dart';
 import '../vault/vault_status_screen.dart';
 
@@ -80,6 +81,71 @@ class SecureHomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 _ConnectivityBanner(controller: controller),
+                const SizedBox(height: 22),
+                Material(
+                  color: EchoPalette.deepWater,
+                  borderRadius: BorderRadius.circular(22),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(22),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const GuidanceScreen(),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.tips_and_updates_outlined,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Conseils pour votre situation',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(color: Colors.white),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Danger, chantage, cyberharcèlement, témoin… que faire concrètement ?',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.85,
+                                        ),
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 22),
                 Text(
                   'Choisir un niveau',

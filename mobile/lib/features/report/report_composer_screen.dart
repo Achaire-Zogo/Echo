@@ -6,6 +6,8 @@ import '../../core/models/echo_report.dart';
 import '../../core/models/report_attachment.dart';
 import '../../core/services/report_vault_controller.dart';
 import '../../core/theme/echo_theme.dart';
+import '../guidance/guidance_screen.dart';
+import '../guidance/guidance_content.dart';
 import 'audio_recorder_dialog.dart';
 
 class ReportComposerScreen extends StatefulWidget {
@@ -167,6 +169,68 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
               ],
               onChanged: (value) =>
                   setState(() => _urgency = value ?? ReportUrgency.standard),
+            ),
+            const SizedBox(height: 14),
+            Material(
+              color: EchoPalette.waveSoft,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => GuidanceScreen(
+                        initialSituationId:
+                            _urgency == ReportUrgency.immediate
+                            ? 'immediate-danger'
+                            : null,
+                      ),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.tips_and_updates_outlined,
+                        color: EchoPalette.deepWater,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              composerAdviceFor(
+                                dangerImmediate:
+                                    _urgency == ReportUrgency.immediate,
+                                mode: _mode.name,
+                              ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: EchoPalette.deepWater,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Voir tous les conseils pour votre situation',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: EchoPalette.wave,
+                                    fontWeight: FontWeight.w700,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 18),
             Row(
