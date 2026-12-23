@@ -346,3 +346,7 @@ Priorité haute :
 ## Positionnement honnête
 
 Écho ne promet pas l’invisibilité absolue. Le camouflage réduit le risque d’une inspection superficielle, le chiffrement réduit l’exposition du contenu, et le coffre collectif réduit la solitude de la victime. Aucun de ces mécanismes ne supprime le risque humain, juridique ou technique. C’est précisément pour cela que les limites sont documentées dans le dépôt.
+
+
+
+
