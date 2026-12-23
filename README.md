@@ -328,18 +328,16 @@ adb reverse tcp:8000 tcp:8000
 
 cd mobile
 fvm flutter run \
-  --dart-define=ECHO_API_BASE_URL=http://127.0.0.1:8000/api/v1 \
-  --dart-define=ECHO_SCHOOL_ID=<school-id>
+  --dart-define=ECHO_API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
-`<school-id>` est affiché par `echo:create-enrollment-code`.
+L’établissement est découvert automatiquement : le mobile interroge `GET /api/v1/schools` et adopte l’unique établissement actif. `--dart-define=ECHO_SCHOOL_ID=<uuid>` ne reste nécessaire que si le serveur héberge **plusieurs** établissements.
 
 ### 3. Mobile sur émulateur Android
 
 ```sh
 cd mobile
-fvm flutter run \
-  --dart-define=ECHO_SCHOOL_ID=<school-id>
+fvm flutter run
 ```
 
 L’émulateur utilise par défaut :
@@ -372,6 +370,7 @@ npm run build
 
 ```text
 GET  /api/v1/health
+GET  /api/v1/schools                         (annuaire public des établissements)
 GET  /api/v1/schools/{school}/encryption-keys
 POST /api/v1/enrollment/exchange
 

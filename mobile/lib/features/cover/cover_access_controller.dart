@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/echo_api_client.dart';
 import '../../core/config/api_config.dart';
 import '../../core/security/prototype_id_generator.dart';
+import '../../core/services/school_resolver.dart';
 import 'agenda_entry.dart';
 
 enum CoverAccessVerificationResult { verified, refused, unavailable }
@@ -69,15 +70,10 @@ class CoverAccessController extends ChangeNotifier {
 
   Future<void> registerAccessCode(String accessCode) async {
     await loadIfNeeded();
-    if (_schoolId.isEmpty) {
-      throw const EchoApiException(
-        statusCode: 0,
-        message: 'L’établissement n’est pas configuré sur ce téléphone.',
-      );
-    }
+    final schoolId = await _requireSchoolId();
 
     await _apiClient.registerCoverAccess(
-      schoolId: _schoolId,
+      schoolId: schoolId,
       installationId: _installationId!,
       accessCode: accessCode.trim().toUpperCase(),
     );
@@ -96,7 +92,7 @@ class CoverAccessController extends ChangeNotifier {
 
     try {
       final verified = await _apiClient.verifyCoverAccess(
-        schoolId: _schoolId,
+        schoolId: await _requireSchoolId(),
         installationId: _installationId!,
         accessCode: accessCode.trim().toUpperCase(),
       );
@@ -139,7 +135,7 @@ class CoverAccessController extends ChangeNotifier {
   }) async {
     await loadIfNeeded();
     final configured = await _apiClient.updateCoverRecoveryEmail(
-      schoolId: _schoolId,
+      schoolId: await _requireSchoolId(),
       installationId: _installationId!,
       accessCode: currentAccessCode.trim().toUpperCase(),
       recoveryEmail: recoveryEmail?.trim().isEmpty == true
@@ -153,7 +149,7 @@ class CoverAccessController extends ChangeNotifier {
   Future<void> requestResetCode() async {
     await loadIfNeeded();
     await _apiClient.requestCoverResetCode(
-      schoolId: _schoolId,
+      schoolId: await _requireSchoolId(),
       installationId: _installationId!,
     );
   }
@@ -164,7 +160,7 @@ class CoverAccessController extends ChangeNotifier {
   }) async {
     await loadIfNeeded();
     final reset = await _apiClient.consumeCoverResetCode(
-      schoolId: _schoolId,
+      schoolId: await _requireSchoolId(),
       installationId: _installationId!,
       resetCode: resetCode.trim(),
       newAccessCode: newAccessCode.trim().toUpperCase(),
@@ -209,6 +205,14 @@ class CoverAccessController extends ChangeNotifier {
         .where((entry) => entry.id != id)
         .toList(growable: false);
     await _persistEntries();
+  }
+
+  Future<String> _requireSchoolId() {
+    if (_schoolId.isNotEmpty) {
+      return Future.value(_schoolId);
+    }
+
+    return SchoolResolver.resolve(_apiClient);
   }
 
   Future<void> loadIfNeeded() async {

@@ -34,6 +34,20 @@ Réponse :
 }
 ```
 
+## GET /api/v1/schools
+
+Annuaire public des établissements, sans donnée sensible. Le mobile l’utilise
+pour découvrir automatiquement l’établissement lorsqu’un seul est configuré,
+ce qui évite tout paramètre de compilation `ECHO_SCHOOL_ID`.
+
+```json
+{
+  "data": [
+    { "id": "uuid", "code": "LYC-PILOTE", "name": "Lycée Pilote" }
+  ]
+}
+```
+
 ## GET /api/v1/schools/{school}/encryption-keys
 
 Réponse implémentée :

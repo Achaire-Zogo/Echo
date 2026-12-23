@@ -154,6 +154,26 @@ class EvidenceReceipt {
   final DateTime? createdAt;
 }
 
+class SchoolSummary {
+  const SchoolSummary({
+    required this.id,
+    required this.code,
+    required this.name,
+  });
+
+  factory SchoolSummary.fromJson(Map<String, dynamic> json) {
+    return SchoolSummary(
+      id: json['id'] as String,
+      code: json['code'] as String,
+      name: json['name'] as String,
+    );
+  }
+
+  final String id;
+  final String code;
+  final String name;
+}
+
 class EchoApiClient {
   EchoApiClient({
     http.Client? httpClient,
@@ -172,6 +192,16 @@ class EchoApiClient {
     final json = await _sendJson('GET', 'health', expectedStatuses: {200});
 
     return json['status'] == 'ok';
+  }
+
+  Future<List<SchoolSummary>> listSchools() async {
+    final json = await _sendJson('GET', 'schools', expectedStatuses: {200});
+    final data = json['data'] as List<dynamic>? ?? const [];
+
+    return data
+        .cast<Map<String, dynamic>>()
+        .map(SchoolSummary.fromJson)
+        .toList(growable: false);
   }
 
   Future<AnonymousSessionCredentials> exchangeEnrollmentCode({

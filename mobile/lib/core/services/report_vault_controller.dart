@@ -10,6 +10,7 @@ import '../models/report_attachment.dart';
 import '../security/hybrid_envelope_cipher.dart';
 import '../security/prototype_envelope_cipher.dart';
 import '../security/prototype_id_generator.dart';
+import 'school_resolver.dart';
 
 class ReportVaultController extends ChangeNotifier {
   ReportVaultController({
@@ -151,20 +152,17 @@ class ReportVaultController extends ChangeNotifier {
       return true;
     }
 
-    if (_schoolId.isEmpty) {
-      _lastSyncMessage =
-          'Configurez ECHO_SCHOOL_ID avant de synchroniser les signalements.';
-      notifyListeners();
-      return false;
-    }
-
     _isSyncing = true;
     _lastSyncMessage = null;
     notifyListeners();
 
     try {
-      await _ensureAnonymousSession(enrollmentCode: enrollmentCode);
-      final recipientKeys = await _apiClient.encryptionKeysForSchool(_schoolId);
+      final schoolId = await _requireSchoolId();
+      await _ensureAnonymousSession(
+        enrollmentCode: enrollmentCode,
+        schoolId: schoolId,
+      );
+      final recipientKeys = await _apiClient.encryptionKeysForSchool(schoolId);
 
       if (recipientKeys.isEmpty) {
         throw const EchoApiException(
@@ -198,7 +196,7 @@ class ReportVaultController extends ChangeNotifier {
 
         await _apiClient.submitEncryptedReport(
           anonymousToken: _anonymousSession!.token,
-          schoolId: _schoolId,
+          schoolId: schoolId,
           clientReportId: report.id,
           encryptedPayload: encrypted.encryptedPayload,
           payloadNonce: encrypted.payloadNonce,
@@ -241,7 +239,18 @@ class ReportVaultController extends ChangeNotifier {
     }
   }
 
-  Future<void> _ensureAnonymousSession({String? enrollmentCode}) async {
+  Future<String> _requireSchoolId() {
+    if (_schoolId.isNotEmpty) {
+      return Future.value(_schoolId);
+    }
+
+    return SchoolResolver.resolve(_apiClient);
+  }
+
+  Future<void> _ensureAnonymousSession({
+    String? enrollmentCode,
+    required String schoolId,
+  }) async {
     if (_isSessionUsable(_anonymousSession)) {
       return;
     }
@@ -257,7 +266,7 @@ class ReportVaultController extends ChangeNotifier {
     }
 
     _anonymousSession = await _apiClient.exchangeEnrollmentCode(
-      schoolId: _schoolId,
+      schoolId: schoolId,
       enrollmentCode: submittedCode,
     );
   }

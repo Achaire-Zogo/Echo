@@ -6,11 +6,16 @@ use App\Http\Controllers\Api\V1\EnrollmentExchangeController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReferentCaseController;
 use App\Http\Controllers\Api\V1\ReportEvidenceController;
+use App\Http\Controllers\Api\V1\SchoolDirectoryController;
 use App\Http\Controllers\Api\V1\SchoolEncryptionKeyController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::get('health', HealthController::class)->name('api.v1.health');
+
+    Route::get('schools', SchoolDirectoryController::class)
+        ->middleware('throttle:30,1')
+        ->name('api.v1.schools.index');
 
     Route::get('schools/{school}/encryption-keys', SchoolEncryptionKeyController::class)
         ->name('api.v1.schools.encryption-keys');

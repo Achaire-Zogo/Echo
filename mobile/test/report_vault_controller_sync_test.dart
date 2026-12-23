@@ -4,6 +4,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:echo_mobile/core/api/echo_api_client.dart';
 import 'package:echo_mobile/core/models/echo_report.dart';
 import 'package:echo_mobile/core/services/report_vault_controller.dart';
+import 'package:echo_mobile/core/services/school_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -196,6 +197,116 @@ void main() {
     expect(succeeded, isFalse);
     expect(controller.lastSyncMessage, contains('code d’inscription anonyme'));
   });
+
+  test(
+    'synchronization discovers the school automatically without ECHO_SCHOOL_ID',
+    () async {
+      SchoolResolver.reset();
+      addTearDown(SchoolResolver.reset);
+      final recipientKeyPair = await X25519().newKeyPair();
+      final recipientPublicKey = await recipientKeyPair.extractPublicKey();
+      final requestedPaths = <String>[];
+      final httpClient = MockClient((request) async {
+        requestedPaths.add(request.url.path);
+
+        if (request.url.path.endsWith('/schools')) {
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'data': [
+                  {
+                    'id': schoolId,
+                    'code': 'LYC-PILOTE',
+                    'name': 'Lycée Pilote',
+                  },
+                ],
+              }),
+            ),
+            200,
+          );
+        }
+
+        if (request.url.path.endsWith('/enrollment/exchange')) {
+          return http.Response(
+            jsonEncode({
+              'anonymous_token': 'b' * 64,
+              'expires_at': DateTime.now()
+                  .toUtc()
+                  .add(const Duration(hours: 1))
+                  .toIso8601String(),
+            }),
+            201,
+          );
+        }
+
+        if (request.url.path.endsWith('/schools/$schoolId/encryption-keys')) {
+          return http.Response(
+            jsonEncode({
+              'data': [
+                {
+                  'recipient_key_id': '44444444-4444-4444-8444-444444444444',
+                  'recipient_type': 'school_referent',
+                  'recipient_label': 'Referent',
+                  'algorithm': 'X25519',
+                  'public_key': base64Encode(recipientPublicKey.bytes),
+                  'key_version': 1,
+                  'valid_from': null,
+                  'valid_until': null,
+                },
+              ],
+            }),
+            200,
+          );
+        }
+
+        if (request.url.path.endsWith('/reports')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'id': '22222222-2222-4222-8222-222222222222',
+                'client_report_id': body['client_report_id'],
+                'status': 'sealed',
+                'urgency_level': body['urgency_level'],
+                'content_commitment': body['content_commitment'],
+                'received_at': DateTime.now().toUtc().toIso8601String(),
+                'threshold_reached_at': null,
+              },
+            }),
+            201,
+          );
+        }
+
+        return http.Response(jsonEncode({'message': 'unexpected'}), 404);
+      });
+      final controller = ReportVaultController(
+        apiClient: EchoApiClientForTest.create(httpClient),
+      );
+      addTearDown(controller.dispose);
+      final report = controller.createReport(
+        mode: EngagementMode.report,
+        urgency: ReportUrgency.standard,
+        targetAlias: 'élève x',
+        recipient: 'Référent scolaire',
+        narrative: 'Signalement synchronisé sans configuration compilée.',
+      );
+      controller.toggleConnectivity();
+
+      final succeeded = await controller.synchronize(
+        enrollmentCode: 'echo-aaaa-bbbb-cccc-dddd-eeee',
+      );
+
+      printOnFailure('sync message: ${controller.lastSyncMessage} paths=$requestedPaths');
+      expect(succeeded, isTrue);
+      expect(requestedPaths.first, endsWith('/schools'));
+      expect(
+        controller.reports
+            .firstWhere((item) => item.id == report.id)
+            .syncStatus,
+        ReportSyncStatus.uploaded,
+      );
+    },
+  );
 }
 
 class EchoApiClientForTest {
