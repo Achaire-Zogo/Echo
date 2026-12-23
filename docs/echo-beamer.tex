@@ -78,34 +78,34 @@
     \node[anchor=north west] at ($(current page.north west)+(.72,-.62)$) {\includegraphics[width=1.18cm]{../mobile/assets/logo/echo_logo.png}};
     \node[anchor=west,text=white,font=\huge\bfseries,align=left] at ($(current page.west)+(.9,.95)$) {Écho};
     \node[anchor=west,text=foam,font=\large,align=left] at ($(current page.west)+(.94,.05)$) {Parler sans être exposé.\\[1mm]Être cru sans être seul.};
-    \node[anchor=south west,text=gold,font=\small\itshape,align=left,text width=8.2cm] at ($(current page.south west)+(.9,.75)$) {À 15h42, Lucy ouvre ce qui ressemble à un simple agenda scolaire…};
+    \node[anchor=south west,text=gold,font=\small\itshape,align=left,text width=8.2cm] at ($(current page.south west)+(.9,.75)$) {Un soir, Lucy ose ouvrir ce qui ressemble à un simple agenda scolaire…};
     \node[anchor=south east,text=foam!70!white,font=\scriptsize,align=right,text width=5cm] at ($(current page.south east)+(-.8,.55)$) {Prototype mobile + backend aveugle\\Harcèlement scolaire};
   \end{tikzpicture}
 \end{frame}
 
 % 2 — Histoire de Lucy : le problème
-\begin{frame}{Lucy, 15 ans. Le danger n’est pas seulement dans la cour.}
+\begin{frame}{Lucy, 18 ans, en Terminale. Le chantage ne laisse pas de trace.}
   \vspace{.15cm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{.58\textwidth}
-      \kicker{Son après-midi}
+      \kicker{Son histoire}
       \vspace{.14cm}
       \small
       \begin{itemize}
-        \item Les messages moqueurs continuent après la sortie des classes.
-        \item Son téléphone est parfois inspecté à la maison ou par des camarades.
-        \item Elle craint que la plainte la désigne comme « celle qui a parlé ».
-        \item Le réseau est instable ; l’adulte de confiance n’est pas toujours joignable.
+        \item Sa mère vend des beignets pour payer son examen.
+        \item Son professeur exige qu’elle couche avec lui : « Sinon tu vas échouer. »
+        \item Il l’humilie. Elle se tait et cache ses larmes.
+        \item Ce n’est pas sa faute — mais parler, c’est risquer son avenir.
       \end{itemize}
       \vspace{.22cm}
-      {\color{deepwater}\bfseries\normalsize Le vrai obstacle : la peur d’être identifiée.}
+      {\color{deepwater}\bfseries\normalsize Le vrai obstacle : dénoncer sans protection, c’est tout risquer.}
     \end{column}
     \begin{column}{.37\textwidth}
       \begin{tikzpicture}
         \node[fill=deepwater,rounded corners=7pt,text=white,inner sep=13pt,text width=.88\linewidth,align=left] {
-          {\color{gold}\bfseries\small CE QUE LUCY SE DIT}\par\vspace{7pt}
-          {\large\itshape « Si je signale, ils sauront que c’est moi. »}\par\vspace{8pt}
-          {\color{foam!78!white}\small Alors elle attend. Et le silence continue de travailler contre elle.}
+          {\color{gold}\bfseries\small LE CHANTAGE}\par\vspace{7pt}
+          {\large\itshape « Sinon tu vas échouer. »}\par\vspace{8pt}
+          {\color{foam!78!white}\small Dénoncer, c’est risquer l’examen que sa mère paie de ses beignets. Alors elle se tait.}
         };
       \end{tikzpicture}
     \end{column}
@@ -172,7 +172,7 @@
   \end{center}
 
   \vspace{.25cm}
-  \centering\punch{Écho transforme des murmures isolés en signal collectif.}
+  \centering\punch{Un soir, Lucy ose. D’autres élèves parlent aussi — un référent peut la protéger.}
 \end{frame}
 
 % 5 — Schéma cryptographique
@@ -251,30 +251,6 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
-\end{frame}
-
-% 7 — Résolution et appel à action
-\begin{frame}[plain]
-  \begin{tikzpicture}[remember picture,overlay]
-    \fill[abyss] (current page.south west) rectangle (current page.north east);
-    \node[anchor=north west,text=foam,font=\Large\bfseries] at ($(current page.north west)+(.85,-.68)$) {Le soir même, Lucy n’est plus seule.};
-    \node[anchor=north west,text=foam!88!white,font=\large,align=left,text width=12.8cm] at ($(current page.north west)+(.88,-1.55)$) {Elle n’a pas eu besoin de se dévoiler pour commencer à être protégée.};
-
-    \node[anchor=north west,text=white,align=left,text width=6.7cm,font=\small] at ($(current page.north west)+(1.0,-2.65)$) {
-      {\color{gold}\bfseries Écho change trois choses}\par\vspace{4pt}
-      {\large\bfseries 1.} Elle écrit sans exposition immédiate.\par\vspace{3pt}
-      {\large\bfseries 2.} Le serveur transporte sans lire.\par\vspace{3pt}
-      {\large\bfseries 3.} Plusieurs voix peuvent ouvrir un dossier.
-    };
-
-    \node[anchor=north east,text=foam,align=left,text width=6.2cm,font=\small] at ($(current page.north east)+(-1.0,-2.65)$) {
-      {\color{wave}\bfseries\large Une solution à finir avec rigueur}\par\vspace{7pt}
-      Prototype : camouflage, coffre, API, dashboard, enveloppe hybride.\par\vspace{5pt}
-      Suite : clés réelles, déchiffrement local, audit cryptographique, pilote encadré.
-    };
-
-    \node[anchor=south,text=white,font=\Large\bfseries,align=center] at ($(current page.south)+(0,.42)$) {Transformer des murmures isolés\\en signal collectif.};
-  \end{tikzpicture}
 \end{frame}
 
 \end{document}
