@@ -8,8 +8,8 @@
         'case_file.opened' => 'Dossier ouvert',
         'case_file.viewed' => 'Dossier consulté',
         'case_status.changed' => 'Statut du dossier modifié',
-        'referent_dashboard.login' => 'Connexion référent',
-        'referent_dashboard.logout' => 'Déconnexion référent',
+        'referent_dashboard.login' => 'Connexion conseiller',
+        'referent_dashboard.logout' => 'Déconnexion conseiller',
         default => str_replace(['.', '_'], ' ', $event),
     };
 @endphp

@@ -106,7 +106,7 @@ class ReferentDashboardTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_case_detail_does_not_render_the_encrypted_payload(): void
+    public function test_case_detail_ships_envelopes_for_browser_decryption_without_ever_rendering_plaintext(): void
     {
         $accessToken = $this->createAccessToken();
         $caseFile = CaseFile::factory()
@@ -116,7 +116,11 @@ class ReferentDashboardTest extends TestCase
             ->for($accessToken->referent->school)
             ->create([
                 'correlation_fingerprint' => $caseFile->correlation_fingerprint,
-                'encrypted_payload' => 'SENTINEL-ENCRYPTED-PAYLOAD-MUST-NOT-RENDER',
+                'encrypted_payload' => base64_encode(json_encode([
+                    'v' => 1,
+                    'scheme' => 'echo-hybrid-envelope-v1',
+                    'sentinel' => 'SECRET-NARRATIVE-MUST-NOT-RENDER',
+                ])),
                 'status' => ReportStatus::Released,
             ]);
         $this->login();
@@ -124,7 +128,39 @@ class ReferentDashboardTest extends TestCase
         $response = $this->get(route('dashboard.cases.show', $caseFile));
 
         $response->assertOk()
-            ->assertDontSee('SENTINEL-ENCRYPTED-PAYLOAD-MUST-NOT-RENDER');
+            ->assertSee('echo-decrypt-form', false)
+            ->assertSee('echo-decryptor.js')
+            ->assertDontSee('SECRET-NARRATIVE-MUST-NOT-RENDER');
+    }
+
+    public function test_case_detail_lists_evidence_metadata(): void
+    {
+        $accessToken = $this->createAccessToken();
+        $caseFile = CaseFile::factory()
+            ->for($accessToken->referent->school)
+            ->create();
+        $report = EncryptedReport::factory()
+            ->for($accessToken->referent->school)
+            ->create([
+                'correlation_fingerprint' => $caseFile->correlation_fingerprint,
+                'status' => ReportStatus::Released,
+            ]);
+        $report->evidence()->create([
+            'client_evidence_id' => 'evidence-1',
+            'media_type' => 'audio',
+            'ciphertext_reference' => 'local-only',
+            'evidence_commitment' => str_repeat('ab', 32),
+            'size_bytes' => 20480,
+            'chunk_count' => 1,
+        ]);
+        $this->login();
+
+        $response = $this->get(route('dashboard.cases.show', $caseFile));
+
+        $response->assertOk()
+            ->assertSee('Audio')
+            ->assertSee('20,0 Ko')
+            ->assertDontSee('abababababab');
     }
 
     public function test_referent_can_update_case_status_from_the_dashboard(): void

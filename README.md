@@ -170,14 +170,14 @@ sequenceDiagram
     A->>E: Distribue séparément le code anonyme<br/>par un canal physique contrôlé
 ```
 
-Dans le prototype actuel, les clés publiques sont bien distribuées par l’API et utilisées par le mobile. En revanche, les clés seedées sont des valeurs de démonstration sans clé privée exploitable ; la génération réelle par le référent et l’outil de déchiffrement local restent à construire.
+Dans le prototype actuel, `php artisan echo:create-referent-key LYC-PILOTE` génère une vraie paire X25519 : la clé publique est enregistrée, la clé privée affichée une seule fois puis oubliée du serveur. Le mobile chiffre automatiquement pour toutes les clés publiques actives. Limite connue : la paire est générée sur le serveur — un pilote réel devra la générer sur l’appareil du référent.
 
 ### Comment le déchiffrement doit se passer
 
 ```mermaid
 sequenceDiagram
     participant B as Backend aveugle
-    participant O as Outil local référent futur
+    participant O as Navigateur du conseiller d'orientation
     participant K as Clé privée X25519 locale
 
     B-->>O: Enveloppe chiffrée + clé de contenu enveloppée
@@ -190,7 +190,7 @@ sequenceDiagram
     O->>O: Vérifie l’engagement SHA-256 du contenu
 ```
 
-Le dashboard Laravel ne doit pas déchiffrer. Le déchiffrement doit rester local au référent afin que la compromission du serveur ne révèle pas les témoignages.
+Le déchiffrement est réalisé **dans le navigateur du conseiller d’orientation**, en JavaScript local : la clé privée est collée dans la page du dossier, utilisée en mémoire puis effacée — jamais transmise ni stockée. Le serveur ne déchiffre rien : il livre seulement l’enveloppe illisible. L’intégrité SHA-256 de chaque témoignage est revérifiée automatiquement avant affichage. Ce mécanisme est validé de bout en bout contre le code de chiffrement mobile de production.
 
 ### Comment un référent suit un dossier
 
@@ -201,16 +201,17 @@ flowchart TD
     V -- non --> X[Connexion refusée]
     V -- oui --> D[Dashboard isolé par établissement]
     D --> C[Liste des dossiers ouverts<br/>par seuil ou urgence immédiate]
-    C --> S[Détail : statut, urgence, voix indépendantes,<br/>dates, engagements et nombre de pièces]
+    C --> S[Détail : statut, urgence, voix indépendantes,<br/>dates et pièces jointes déclarées]
+    S --> K[Clé personnelle collée<br/>dans le navigateur]
+    K --> DE[Témoignage lu localement<br/>intégrité revérifiée]
     S --> U[Mise à jour du statut]
     U --> N[Nouveau → En lecture → Prise en charge<br/>→ Escaladé → Clôturé]
     S --> J[Consultation auditée]
     U --> J
     J --> A[Chaîne d’audit SHA-256 vérifiable]
-    S -.->|contenu illisible ici| O[Déchiffrement local futur]
 ```
 
-Le référent suit donc l’état opérationnel du dossier dans le dashboard, mais ne lit pas le contenu sur le serveur. L’administrateur technique maintient les accès et les clés publiques sans devenir lecteur des témoignages. Le détail complet est documenté dans [docs/key-management-and-decryption.md](docs/key-management-and-decryption.md).
+Le conseiller d’orientation suit l’état opérationnel du dossier et lit les témoignages localement dans son navigateur ; le serveur ne voit jamais ni la clé privée ni le contenu. L’interface n’affiche volontairement aucun détail technique de chiffrement (empreintes, nonces, enveloppes) : seules les informations utiles à la protection des élèves sont mises en avant. L’administrateur technique maintient les accès et les clés publiques sans devenir lecteur des témoignages. Le détail complet est documenté dans [docs/key-management-and-decryption.md](docs/key-management-and-decryption.md).
 
 ## Fonctionnalités du prototype
 
@@ -312,10 +313,11 @@ php artisan echo:create-enrollment-code LYC-PILOTE --uses=5
 Créer un jeton référent :
 
 ```sh
+php artisan echo:create-referent-key LYC-PILOTE --revoke-others
 php artisan echo:create-referent-token LYC-PILOTE
 ```
 
-Le dashboard référent est ensuite disponible sur :
+La première commande affiche la **clé privée du conseiller d’orientation** une seule fois : elle sert à lire les témoignages dans le navigateur et n’est pas conservée par le serveur. La seconde crée le jeton de connexion au tableau de vigilance, disponible sur :
 
 ```text
 http://127.0.0.1:8000/referent/login

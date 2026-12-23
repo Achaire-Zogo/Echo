@@ -10,6 +10,8 @@ Dans Écho, il faut aussi distinguer l’**administrateur technique** du **réf�
 - l’administrateur technique maintient le serveur, les référents, les clés publiques et les jetons ; il ne doit pas lire les témoignages ;
 - le référent suit les dossiers dans le dashboard et sera le seul détenteur de la clé privée permettant le déchiffrement local.
 
+> **Vocabulaire** : dans l’interface, ce rôle est présenté comme le **conseiller d’orientation**. Le code, les commandes artisan et ce document technique conservent le terme « référent » pour rester alignés avec l’implémentation.
+
 ## 1. Les trois secrets à ne pas confondre
 
 | Élément | Qui le connaît ? | À quoi sert-il ? | Est-ce une clé de chiffrement ? |
@@ -57,11 +59,11 @@ Actuellement :
 
 - `GET /api/v1/schools/{school}/encryption-keys` distribue bien les clés publiques actives ;
 - le mobile les utilise réellement pour envelopper les clés de contenu ;
-- **mais les clés seedées sont des valeurs de démonstration sans clé privée exploitable** ;
-- il n’existe pas encore d’endpoint ni d’interface complet de provisionnement/rotation des clés ;
-- il n’existe pas encore l’outil local référent de déchiffrement.
+- `php artisan echo:create-referent-key LYC-PILOTE` génère une **vraie paire X25519** : la clé publique est enregistrée, la clé privée affichée une seule fois puis oubliée du serveur (`--revoke-others` révoque les versions précédentes) ;
+- le déchiffrement fonctionne **dans le navigateur du référent** (voir section 4) ;
+- les clés seedées historiques restent des valeurs de démonstration sans clé privée exploitable — seuls les signalements chiffrés pour une clé créée par la commande sont déchiffrables.
 
-Autrement dit : le format d’enveloppe est testé cryptographiquement côté mobile, mais les signalements seedés ne sont pas encore déchiffrables dans un workflow référent complet.
+Reste à construire avant un pilote réel : génération de la paire **sur l’appareil du référent** plutôt que sur le serveur, signature des clés publiques, interface de rotation/révocation et audit cryptographique indépendant.
 
 ## 3. Chiffrement d’un signalement
 
@@ -126,8 +128,8 @@ Il ne reçoit ni le texte en clair, ni la clé de contenu en clair, ni la clé p
 ```mermaid
 sequenceDiagram
     participant B as Backend aveugle
-    participant O as Outil local référent<br/>(à implémenter)
-    participant R as Clé privée du référent
+    participant O as Navigateur du conseiller<br/>(déchiffrement local en JavaScript)
+    participant R as Clé privée du conseiller
 
     B-->>O: Enveloppe chiffrée + clé enveloppée + engagement SHA-256
     O->>O: Lit la clé publique éphémère contenue dans l'enveloppe
@@ -150,7 +152,9 @@ L’outil local doit refuser l’enveloppe si :
 - l’empreinte SHA-256 du contenu déchiffré ne correspond pas à `content_commitment` ;
 - la version de schéma n’est pas `echo-hybrid-envelope-v1`.
 
-Le déchiffrement doit se faire dans un outil local séparé, pas dans le dashboard Laravel. Le dashboard peut afficher des métadonnées et des statuts, mais ne doit pas devenir un service de déchiffrement central.
+Le déchiffrement est implémenté en JavaScript (`backend/public/js/echo-decryptor.js`), exécuté **uniquement dans le navigateur du référent** depuis la page du dossier : la clé privée y est collée, utilisée en mémoire, puis effacée du formulaire ; elle n’est ni transmise ni stockée. Le serveur Laravel ne déchiffre jamais : il se contente de livrer l’enveloppe illisible. La compromise du serveur ne révèle donc toujours aucun témoignage.
+
+Écart assumé par rapport à l’architecture cible : la génération actuelle de la paire se fait côté serveur (la clé privée n’y est pas conservée, mais elle y transite à la génération) et l’arithmétique X25519 du prototype utilise des BigInt non constants en temps. Avant un pilote réel, la génération doit migrer sur l’appareil du référent et l’implémentation doit être auditée. Le mécanisme est validé de bout en bout : une enveloppe produite par le code mobile de production est déchiffrée dans le navigateur, l’empreinte SHA-256 est revérifiée, et une mauvaise clé est rejetée.
 
 ## 5. Comment un référent suit un dossier aujourd’hui
 
@@ -163,26 +167,28 @@ flowchart TD
     CHECK -- oui --> DASH[Dashboard limité à l'établissement]
     DASH --> LISTE[Liste des dossiers<br/>urgence, statut, voix, signalements]
     LISTE --> DETAIL[Détail du dossier]
-    DETAIL --> META[Métadonnées visibles<br/>statut, urgence, voix indépendantes,<br/>dates, engagements, nombre de pièces]
+    DETAIL --> META[Vue simple<br/>statut, urgence, voix indépendantes,<br/>dates, pièces jointes déclarées]
+    DETAIL --> KEY[Clé personnelle collée<br/>dans le navigateur]
+    KEY --> DECRYPT[Témoignage lisible localement<br/>intégrité revérifiée]
     DETAIL --> ACTION[Changer le statut]
     ACTION --> STATES[Nouveau → En lecture → Prise en charge<br/>→ Escaladé → Clôturé]
     ACTION --> AUDIT[Journal d'audit chaîné]
     DETAIL --> READ[Consultation elle-même auditée]
-    META -.->|contenu toujours chiffré| LOCAL[Outil local de déchiffrement futur]
 ```
 
-### Ce que le référent peut voir dans le dashboard actuel
+### Ce que le conseiller d’orientation peut voir dans le dashboard actuel
 
 - dossiers ouverts après seuil ou urgence immédiate ;
 - nombre de voix indépendantes ;
 - niveau d’urgence déclaré ;
 - statut du dossier ;
 - dates de réception ;
-- nombre de signalements et de pièces déclarées ;
-- engagements SHA-256 tronqués ;
-- nonces et identifiants techniques tronqués ;
+- nombre de signalements et pièces déclarées (type, taille — les fichiers restent sur le téléphone de l’élève dans ce prototype) ;
+- **les témoignages déchiffrés localement** après saisie de sa clé personnelle, avec confirmation d’intégrité ;
 - chronologie des statuts ;
 - journal d’audit récent et validité de la chaîne.
+
+Les détails techniques de chiffrement (empreintes, nonces, enveloppes) ne sont volontairement **plus affichés** : ils n’aident pas l’utilisateur et alourdissent l’écran.
 
 ### Ce que le référent ne voit pas
 
@@ -213,8 +219,9 @@ Le jeton est affiché en clair une seule fois par la commande ; Laravel ne conse
 
 Le prototype permet déjà de démontrer le coffre collectif, le serveur aveugle et le suivi opérationnel. En revanche, un pilote réel exige encore :
 
-1. un outil référent de génération et de conservation des clés privées ;
-2. un outil local de déchiffrement ;
-3. une procédure de rotation/révocation des clés ;
-4. un audit cryptographique indépendant ;
-5. une procédure humaine claire pour lire, escalader et protéger les victimes.
+1. la génération des paires de clés sur l’appareil du référent plutôt que sur le serveur ;
+2. une procédure de rotation/révocation des clés avec interface ;
+3. la transmission chiffrée des fichiers de pièces jointes (seules leurs métadonnées voyagent aujourd’hui) ;
+4. une implémentation X25519 navigateur à temps constant ;
+5. un audit cryptographique indépendant ;
+6. une procédure humaine claire pour lire, escalader et protéger les victimes.

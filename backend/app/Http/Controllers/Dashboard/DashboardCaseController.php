@@ -35,6 +35,8 @@ class DashboardCaseController
                 'id',
                 'school_id',
                 'client_report_id',
+                'encrypted_payload',
+                'wrapped_keys',
                 'payload_nonce',
                 'correlation_fingerprint',
                 'content_commitment',
@@ -47,6 +49,7 @@ class DashboardCaseController
                 'updated_at',
             ])
             ->withCount('evidence')
+            ->with(['evidence' => fn ($query) => $query->oldest('created_at')])
             ->whereBelongsTo($school)
             ->where('correlation_fingerprint', $caseFile->correlation_fingerprint)
             ->oldest('received_at')
@@ -59,6 +62,13 @@ class DashboardCaseController
                 'statusEvents' => fn ($query) => $query->oldest('created_at'),
             ]),
             'reports' => $reports,
+            'envelopes' => $reports->mapWithKeys(fn (EncryptedReport $report) => [
+                $report->id => [
+                    'encrypted_payload' => $report->encrypted_payload,
+                    'wrapped_keys' => $report->wrapped_keys,
+                    'content_commitment' => $report->content_commitment,
+                ],
+            ])->all(),
             'auditEntries' => AuditLog::query()
                 ->whereBelongsTo($school)
                 ->latest('sequence')

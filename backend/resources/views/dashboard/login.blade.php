@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accès référent · Écho</title>
+    <title>Accès conseiller d’orientation · Écho</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="echo-atmosphere min-h-screen font-sans text-ink antialiased">
@@ -14,7 +14,7 @@
                     <span class="echo-mark" aria-hidden="true"></span>
                     <div>
                         <p class="font-display text-5xl font-semibold tracking-tight">Écho</p>
-                        <p class="mt-1 text-sm text-foam/65">accès réservé aux référents</p>
+                        <p class="mt-1 text-sm text-foam/65">accès réservé aux conseillers d’orientation</p>
                     </div>
                 </div>
 
@@ -39,7 +39,7 @@
                 <form method="POST" action="{{ route('dashboard.login.store') }}" class="mt-8 space-y-5">
                     @csrf
                     <div>
-                        <label for="token" class="text-sm font-semibold text-abyss">Jeton référent</label>
+                        <label for="token" class="text-sm font-semibold text-abyss">Jeton du conseiller</label>
                         <input
                             id="token"
                             name="token"

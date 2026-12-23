@@ -172,7 +172,7 @@
   \end{center}
 
   \vspace{.25cm}
-  \centering\punch{Un soir, Lucy ose. D’autres élèves parlent aussi — un référent peut la protéger.}
+  \centering\punch{Un soir, Lucy ose. D’autres élèves parlent aussi — un conseiller peut la protéger.}
 \end{frame}
 
 % 5 — Schéma cryptographique
@@ -185,10 +185,10 @@
     \schembox{2.5cm}{cipher}{deepwater}{foam} at (6.2,0) {contenu chiffré\\AES-256-GCM};
     \schembox{2.65cm}{server}{muted}{white} at (9.55,0) {backend aveugle\\coffre + audit};
 
-    \schembox{2.65cm}{keys}{lagoon}{white} at (0,-2.0) {clés publiques X25519\\du référent};
+    \schembox{2.65cm}{keys}{lagoon}{white} at (0,-2.0) {clés publiques X25519\\du conseiller};
     \schembox{2.65cm}{wrap}{gold}{white} at (3.35,-2.0) {clé de contenu\\enveloppée};
     \schembox{2.65cm}{hash}{wave}{white} at (6.7,-2.0) {empreinte\\SHA-256};
-    \schembox{2.65cm}{local}{deepwater}{foam} at (9.55,-2.0) {outil local référent\\déchiffrement futur};
+    \schembox{2.65cm}{local}{deepwater}{foam} at (9.55,-2.0) {navigateur du conseiller\\déchiffrement local};
 
     \arrowflow{story}{cek}
     \arrowflow{cek}{cipher}
@@ -207,12 +207,12 @@
     \begin{column}{.49\textwidth}
       \kicker{À l’envoi}
       \par\vspace{1mm}\footnotesize
-      \texttt{X25519} éphémère + clé publique référent ; \texttt{HKDF-SHA256} dérive la clé d’enveloppe.
+      \texttt{X25519} éphémère + clé publique conseiller ; \texttt{HKDF-SHA256} dérive la clé d’enveloppe.
     \end{column}
     \begin{column}{.49\textwidth}
       \kicker{À la lecture}
       \par\vspace{1mm}\footnotesize
-      Le référent recalcule le secret partagé, récupère la clé AES, déchiffre et vérifie \texttt{SHA-256}.
+      Le conseiller d’orientation déchiffre localement dans son navigateur ; l’intégrité du témoignage est revérifiée.
     \end{column}
   \end{columns}
 \end{frame}
@@ -225,8 +225,8 @@
       \kicker{Génération et partage}
       \vspace{.18cm}
       \begin{tikzpicture}[x=1cm,y=1cm,node distance=.25cm]
-        \schembox{3.95cm}{rkey}{lagoon}{white} {1. Référent : paire X25519 locale};
-        \schembox{3.95cm}{private}{danger}{white} [below=of rkey] {2. Clé privée conservée\\chez le référent};
+        \schembox{3.95cm}{rkey}{lagoon}{white} {1. Conseiller : paire X25519 locale};
+        \schembox{3.95cm}{private}{danger}{white} [below=of rkey] {2. Clé privée conservée\\chez le conseiller};
         \schembox{3.95cm}{pub}{wave}{white} [below=of private] {3. Clé publique publiée\\version + validité};
         \schembox{3.95cm}{phone}{deepwater}{foam} [below=of pub] {4. Élèves : clés publiques\\+ code anonyme hors ligne};
         \arrowflow{rkey}{private}

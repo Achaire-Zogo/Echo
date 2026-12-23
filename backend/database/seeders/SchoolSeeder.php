@@ -25,7 +25,7 @@ class SchoolSeeder extends Seeder
                 'type' => ReferentType::SchoolReferent->value,
             ],
             [
-                'display_name' => 'Référent scolaire pilote',
+                'display_name' => 'Conseiller d’orientation pilote',
                 'is_active' => true,
             ],
         );

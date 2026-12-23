@@ -1,5 +1,5 @@
 @props([
-    'title' => 'Tableau référent',
+    'title' => 'Tableau de vigilance',
     'referent' => null,
     'school' => null,
 ])
@@ -40,7 +40,7 @@
                 <p class="text-xs font-semibold text-foam/50">Établissement</p>
                 <p class="mt-1 text-sm font-semibold">{{ $school?->name ?? 'Non identifié' }}</p>
                 <p class="mt-4 text-xs font-semibold text-foam/50">Session</p>
-                <p class="mt-1 text-sm">{{ $referent?->display_name ?? 'Référent' }}</p>
+                <p class="mt-1 text-sm">{{ $referent?->display_name ?? 'Conseiller d’orientation' }}</p>
                 <form method="POST" action="{{ route('dashboard.logout') }}" class="mt-5">
                     @csrf
                     <button type="submit" class="w-full border border-foam/25 px-4 py-2 text-sm font-semibold text-foam transition hover:border-foam/60 hover:bg-foam/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foam">

@@ -7,7 +7,7 @@
                     Tableau de vigilance
                 </h1>
                 <p class="mt-4 max-w-xl text-base leading-7 text-ink/68">
-                    Vue opérationnelle des dossiers, du coffre et du journal d’audit. Le contenu des témoignages n’est jamais rendu ici.
+                    Vue opérationnelle des dossiers de votre établissement. Le serveur ne lit jamais les témoignages : seul votre navigateur peut les déchiffrer.
                 </p>
             </div>
 
@@ -20,7 +20,7 @@
                     <p class="text-xs font-semibold text-ink/55">Journal d’audit</p>
                     <p class="mt-2 flex items-center gap-2 text-sm font-bold {{ $auditChainValid ? 'text-lagoon' : 'text-danger' }}">
                         <span class="h-2 w-2 rounded-full {{ $auditChainValid ? 'bg-lagoon' : 'bg-danger' }}" aria-hidden="true"></span>
-                        {{ $auditChainValid ? 'chaîne globale valide' : 'chaîne globale invalide' }}
+                        {{ $auditChainValid ? 'journal intact' : 'journal altéré' }}
                     </p>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                 <div class="flex items-end justify-between gap-6">
                     <div>
                         <h2 id="cases" class="font-display text-2xl font-semibold tracking-tight text-abyss">Dossiers à traiter</h2>
-                        <p class="mt-1 text-sm text-ink/60">Triés par ouverture récente. Aucun contenu chiffré n’est affiché.</p>
+                        <p class="mt-1 text-sm text-ink/60">Triés par ouverture récente.</p>
                     </div>
                 </div>
 
@@ -80,7 +80,7 @@
                                 </p>
                                 <p class="mt-1 text-sm text-ink/60">
                                     {{ $caseFile->voice_count }} voix indépendantes ·
-                                    {{ $reportCountsByFingerprint->get($caseFile->correlation_fingerprint, 0) }} signalements chiffrés ·
+                                    {{ $reportCountsByFingerprint->get($caseFile->correlation_fingerprint, 0) }} signalements ·
                                     ouvert le {{ $caseFile->opened_at?->format('d/m/Y à H:i') }}
                                 </p>
                             </div>
@@ -93,7 +93,7 @@
                         <div class="border-b border-abyss/15 px-1 py-10">
                             <p class="font-sans text-2xl font-bold text-abyss">Aucun dossier ouvert</p>
                             <p class="mt-2 max-w-lg text-sm leading-6 text-ink/62">
-                                Les signalements scellés resteront inaccessibles jusqu’au seuil collectif ou à une urgence définie.
+                                Les témoignages resteront illisibles jusqu’à ce que suffisamment de voix indépendantes se rejoignent, ou en cas de danger immédiat.
                             </p>
                         </div>
                     @endforelse
@@ -123,7 +123,7 @@
                             <dd class="font-sans text-2xl font-bold text-abyss">{{ $statistics['evidence_count'] }}</dd>
                         </div>
                         <div class="flex items-center justify-between">
-                            <dt class="text-ink/60">Clés référents actives</dt>
+                            <dt class="text-ink/60">Clés de déchiffrement actives</dt>
                             <dd class="font-sans text-2xl font-bold text-abyss">{{ $statistics['active_keys'] }}</dd>
                         </div>
                     </dl>

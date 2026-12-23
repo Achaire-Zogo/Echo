@@ -33,7 +33,7 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
   late EngagementMode _mode = widget.initialMode;
   final List<ReportAttachment> _attachments = [];
   ReportUrgency _urgency = ReportUrgency.standard;
-  String _recipient = 'Référent scolaire';
+  String _recipient = 'Conseiller d’orientation';
   bool _attachmentBusy = false;
 
   @override
@@ -100,8 +100,8 @@ class _ReportComposerScreenState extends State<ReportComposerScreen> {
               ),
               items: const [
                 DropdownMenuItem(
-                  value: 'Référent scolaire',
-                  child: Text('Référent scolaire'),
+                  value: 'Conseiller d’orientation',
+                  child: Text('Conseiller d’orientation'),
                 ),
                 DropdownMenuItem(
                   value: 'ONG partenaire',
