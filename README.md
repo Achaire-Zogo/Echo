@@ -142,6 +142,76 @@ Le texte d’un témoignage, les médias et les détails identifiants ne doivent
 
 Il ne devient pas un lecteur omniscient.
 
+## Clés, déchiffrement et suivi d’un dossier
+
+### Qui reçoit quoi ?
+
+Les élèves ne reçoivent **jamais** de clé privée. Trois éléments distincts doivent être séparés :
+
+| Élément | Détenu par | Rôle |
+| --- | --- | --- |
+| PIN de camouflage | l’élève | ouvrir l’espace sécurisé derrière l’agenda |
+| Code d’inscription anonyme | l’élève, distribué hors ligne | créer une session anonyme de dépôt |
+| Clé privée X25519 | le référent uniquement | déchiffrer les signalements qui lui sont destinés |
+
+```mermaid
+sequenceDiagram
+    participant A as Administrateur habilité
+    participant R as Appareil du référent
+    participant B as Backend Laravel
+    participant E as Téléphone de l'élève
+
+    A->>R: Habilitation hors ligne
+    R->>R: Génère la paire X25519 localement
+    Note over R: La clé privée ne quitte pas l'appareil
+    R->>B: Enregistre seulement la clé publique
+    E->>B: Télécharge les clés publiques actives
+    B-->>E: Clés publiques X25519 + version + validité
+    A->>E: Distribue séparément le code anonyme<br/>par un canal physique contrôlé
+```
+
+Dans le prototype actuel, les clés publiques sont bien distribuées par l’API et utilisées par le mobile. En revanche, les clés seedées sont des valeurs de démonstration sans clé privée exploitable ; la génération réelle par le référent et l’outil de déchiffrement local restent à construire.
+
+### Comment le déchiffrement doit se passer
+
+```mermaid
+sequenceDiagram
+    participant B as Backend aveugle
+    participant O as Outil local référent futur
+    participant K as Clé privée X25519 locale
+
+    B-->>O: Enveloppe chiffrée + clé de contenu enveloppée
+    O->>O: Lit la clé publique éphémère de l’enveloppe
+    O->>K: Utilise la clé privée du référent
+    O->>O: Recalcule le secret X25519
+    O->>O: Dérive la clé d’enveloppe avec HKDF-SHA256
+    O->>O: Déchiffre la clé de contenu AES-256
+    O->>O: Déchiffre le témoignage AES-256-GCM
+    O->>O: Vérifie l’engagement SHA-256 du contenu
+```
+
+Le dashboard Laravel ne doit pas déchiffrer. Le déchiffrement doit rester local au référent afin que la compromission du serveur ne révèle pas les témoignages.
+
+### Comment un référent suit un dossier
+
+```mermaid
+flowchart TD
+    T[Jeton référent opaque<br/>créé par commande artisan] --> L["/referent/login/"]
+    L --> V{Jeton valide, actif,<br/>non expiré et non révoqué ?}
+    V -- non --> X[Connexion refusée]
+    V -- oui --> D[Dashboard isolé par établissement]
+    D --> C[Liste des dossiers ouverts<br/>par seuil ou urgence immédiate]
+    C --> S[Détail : statut, urgence, voix indépendantes,<br/>dates, engagements et nombre de pièces]
+    S --> U[Mise à jour du statut]
+    U --> N[Nouveau → En lecture → Prise en charge<br/>→ Escaladé → Clôturé]
+    S --> J[Consultation auditée]
+    U --> J
+    J --> A[Chaîne d’audit SHA-256 vérifiable]
+    S -.->|contenu illisible ici| O[Déchiffrement local futur]
+```
+
+Le référent suit donc l’état opérationnel du dossier dans le dashboard, mais ne lit pas le contenu sur le serveur. L’administrateur technique maintient les accès et les clés publiques sans devenir lecteur des témoignages. Le détail complet est documenté dans [docs/key-management-and-decryption.md](docs/key-management-and-decryption.md).
+
 ## Fonctionnalités du prototype
 
 ### Mobile Flutter
@@ -341,6 +411,7 @@ Priorité haute :
 - [Dossier technique complet](docs/technical-dossier.md)
 - [Modèle de menace](docs/threat-model.md)
 - [Contrat API](docs/api-contract.md)
+- [Gestion des clés, déchiffrement et suivi référent](docs/key-management-and-decryption.md)
 - [Scénario de démonstration](docs/demo-scenario.md)
 
 ## Positionnement honnête

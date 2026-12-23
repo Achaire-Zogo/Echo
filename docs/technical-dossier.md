@@ -175,6 +175,18 @@ received_at   = horodatage serveur
 
 Ces valeurs prouvent l'intégrité et l'antériorité relative. Elles ne prouvent pas que les faits allégués sont vrais.
 
+### 7.4 Schéma opérationnel du prototype
+
+Le document [key-management-and-decryption.md](key-management-and-decryption.md) détaille maintenant :
+
+- la différence entre PIN de camouflage, code d'inscription anonyme et clé privée X25519 ;
+- la génération cible des clés chez le référent ;
+- la distribution des seules clés publiques aux applications élèves ;
+- le déchiffrement local attendu hors du dashboard ;
+- le parcours réel de suivi d'un dossier dans le dashboard actuel.
+
+Point critique : les clés seedées actuellement ne possèdent pas de clé privée exploitable. Elles démontrent la distribution et l'enveloppe, mais pas encore la lecture référent complète.
+
 ## 8. Coffre à témoignages
 
 ### 8.1 Problème
